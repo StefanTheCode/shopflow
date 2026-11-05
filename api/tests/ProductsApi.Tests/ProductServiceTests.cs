@@ -10,11 +10,15 @@ public class ProductServiceTests
 {
     private readonly Mock<IProductRepository> _products = new();
     private readonly Mock<ICategoryRepository> _categories = new();
+    private readonly Mock<IPromotionRepository> _promotions = new();
     private readonly ProductService _sut;
 
     public ProductServiceTests()
     {
-        _sut = new ProductService(_products.Object, _categories.Object, TimeProvider.System);
+        _promotions
+            .Setup(r => r.GetActiveAsync(It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        _sut = new ProductService(_products.Object, _categories.Object, _promotions.Object, TimeProvider.System);
     }
 
     [Fact]

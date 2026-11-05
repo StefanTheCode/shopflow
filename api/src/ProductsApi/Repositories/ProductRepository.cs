@@ -26,7 +26,9 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         p.Description,
         p.Price,
         p.Stock,
-        p.Category != null ? p.Category.Name : null);
+        p.Category != null ? p.Category.Name : null,
+        p.CategoryId,
+        null);
 
     public async Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct)
     {

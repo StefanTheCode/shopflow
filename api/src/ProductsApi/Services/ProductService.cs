@@ -18,19 +18,35 @@ public interface IProductService
 public class ProductService(
     IProductRepository products,
     ICategoryRepository categories,
+    IPromotionRepository promotions,
     TimeProvider time) : IProductService
 {
-    public Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct)
+    public async Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
-        return products.GetPageAsync(page, pageSize, categoryId, ct);
+
+        var result = await products.GetPageAsync(page, pageSize, categoryId, ct);
+        var active = await GetActivePromotionsAsync(ct);
+
+        return result with
+        {
+            Items = result.Items
+                .Select(p => p with { DiscountedPrice = DiscountedPrice(p.Price, p.CategoryId, active) })
+                .ToList(),
+        };
     }
 
     public async Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct)
     {
         var product = await products.GetByIdAsync(id, ct);
-        return product is null ? null : ToDto(product);
+        if (product is null)
+        {
+            return null;
+        }
+
+        var active = await GetActivePromotionsAsync(ct);
+        return ToDto(product) with { DiscountedPrice = DiscountedPrice(product.Price, product.CategoryId, active) };
     }
 
     public Task<IReadOnlyList<ProductDto>> GetNewAsync(int days, CancellationToken ct)
@@ -100,11 +116,32 @@ public class ProductService(
         return true;
     }
 
+    private async Task<ActivePromotions> GetActivePromotionsAsync(CancellationToken ct)
+    {
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        return new ActivePromotions(today, await promotions.GetActiveAsync(today, ct));
+    }
+
+    private static decimal? DiscountedPrice(decimal price, int? categoryId, ActivePromotions active)
+    {
+        var promotion = active.Promotions.FirstOrDefault(p => p.AppliesTo(categoryId, active.Today));
+        if (promotion is null)
+        {
+            return null;
+        }
+
+        var discounted = promotion.ApplyTo(price);
+        return discounted < price ? discounted : null;
+    }
+
     private static ProductDto ToDto(Product product) => new(
         product.Id,
         product.Name,
         product.Description,
         product.Price,
         product.Stock,
-        product.Category?.Name);
+        product.Category?.Name,
+        product.CategoryId);
+
+    private sealed record ActivePromotions(DateOnly Today, IReadOnlyList<Promotion> Promotions);
 }
