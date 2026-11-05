@@ -1,0 +1,61 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+using ProductsApi.Data;
+
+namespace ProductsApi.Tests;
+
+// Runs the real API against a fresh, throwaway Postgres database (migrated + seeded on startup).
+// Needs Postgres running: `docker compose up -d` from the repo root.
+// Override the server with SHOPFLOW_TEST_DB (an admin connection string without a database name).
+public class ProductsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private static readonly string AdminConnection =
+        Environment.GetEnvironmentVariable("SHOPFLOW_TEST_DB")
+        ?? "Host=localhost;Port=5432;Username=shopflow;Password=shopflow;Database=postgres";
+
+    private readonly string _database = $"shopflow_test_{Guid.NewGuid():N}";
+
+    private string TestConnection => new NpgsqlConnectionStringBuilder(AdminConnection) { Database = _database }.ConnectionString;
+
+    public async ValueTask InitializeAsync()
+    {
+        await using var connection = new NpgsqlConnection(AdminConnection);
+        await connection.OpenAsync();
+        await using var create = new NpgsqlCommand($"CREATE DATABASE \"{_database}\"", connection);
+        await create.ExecuteNonQueryAsync();
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<DbContextOptions<AppDbContext>>();
+            services.AddDbContext<AppDbContext>(options => options.UseNpgsql(TestConnection));
+        });
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        NpgsqlConnection.ClearAllPools();
+        await using var connection = new NpgsqlConnection(AdminConnection);
+        await connection.OpenAsync();
+        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{_database}\" WITH (FORCE)", connection);
+        await drop.ExecuteNonQueryAsync();
+    }
+}
+
+internal static class ServiceCollectionExtensions
+{
+    public static void RemoveAll<T>(this IServiceCollection services)
+    {
+        foreach (var descriptor in services.Where(d => d.ServiceType == typeof(T)).ToList())
+        {
+            services.Remove(descriptor);
+        }
+    }
+}

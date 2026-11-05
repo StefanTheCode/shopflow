@@ -1,0 +1,24 @@
+2026-10-30T14:22:07.4183Z info: Microsoft.Hosting.Lifetime[14] Now listening on: http://[::]:8080
+2026-10-30T14:22:07.4207Z info: Microsoft.Hosting.Lifetime[0] Application started. Hosting environment: Production
+2026-10-30T16:41:52.0912Z info: ProductsApi.Services.OrderService[0] Order 4182 created for petra@example.com, total 238.99
+2026-10-30T16:47:13.5530Z info: ProductsApi.Services.OrderService[0] Order 4183 created for nikola@example.com, total 54.99
+2026-10-30T16:52:31.2264Z fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: Sequence contains no elements
+   at System.Linq.ThrowHelper.ThrowNoElementsException()
+   at System.Linq.Enumerable.Max[TSource](IEnumerable`1 source, Func`2 selector)
+   at ProductsApi.Services.OrderService.CalculateShipping(Order order) in /app/src/ProductsApi/Services/OrderService.cs:line 96
+   at ProductsApi.Services.OrderService.CreateAsync(CreateOrderRequest request, CancellationToken ct) in /app/src/ProductsApi/Services/OrderService.cs:line 78
+   at ProductsApi.Controllers.OrdersController.Create(CreateOrderRequest request, CancellationToken ct) in /app/src/ProductsApi/Controllers/OrdersController.cs:line 27
+   at lambda_method349(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+      --- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-10-30T16:58:04.7719Z info: ProductsApi.Services.OrderService[0] Order 4184 created for jelena@example.com, total 129.00

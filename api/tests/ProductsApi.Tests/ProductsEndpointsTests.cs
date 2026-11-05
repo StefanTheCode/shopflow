@@ -1,0 +1,56 @@
+using System.Net;
+using System.Net.Http.Json;
+using ProductsApi.Contracts;
+
+namespace ProductsApi.Tests;
+
+public class ProductsEndpointsTests(ProductsApiFactory factory) : IClassFixture<ProductsApiFactory>
+{
+    private readonly HttpClient _client = factory.CreateClient();
+
+    [Fact]
+    public async Task GetPage_ReturnsFirstPageOfProducts()
+    {
+        var page = await _client.GetFromJsonAsync<PagedResult<ProductDto>>("/api/products?page=1&pageSize=5", TestContext.Current.CancellationToken);
+
+        page!.Items.Should().HaveCount(5);
+        page.TotalCount.Should().BeGreaterThan(5);
+    }
+
+    [Fact]
+    public async Task GetById_ExistingProduct_ReturnsProductWithCategory()
+    {
+        var product = await _client.GetFromJsonAsync<ProductDto>("/api/products/1", TestContext.Current.CancellationToken);
+
+        product!.Name.Should().Be("Mechanical Keyboard");
+        product.CategoryName.Should().Be("Electronics");
+    }
+
+    [Fact]
+    public async Task GetById_UnknownProduct_Returns404()
+    {
+        var response = await _client.GetAsync("/api/products/9999", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Create_ValidProduct_Returns201()
+    {
+        var request = new CreateProductRequest("Laptop Stand", "Aluminium stand", 49.00m, 10, 1.2m, CategoryId: 1);
+
+        var response = await _client.PostAsJsonAsync("/api/products", request, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+    }
+
+    [Fact]
+    public async Task Create_UnknownCategory_Returns400()
+    {
+        var request = new CreateProductRequest("Mystery Box", "", 10.00m, 1, 0.5m, CategoryId: 999);
+
+        var response = await _client.PostAsJsonAsync("/api/products", request, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+}
