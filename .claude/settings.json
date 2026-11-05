@@ -10,12 +10,36 @@
       "Bash(git log *)",
       "Bash(docker compose ps *)"
     ],
+    "ask": [
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "WebFetch",
+      "Bash(npm install *)",
+      "Bash(dotnet add *)"
+    ],
     "deny": [
       "Read(./.env)",
       "Read(./**/appsettings.Production.json)",
       "Bash(git push *)",
-      "Bash(docker compose down -v*)"
+      "Bash(docker compose down -v*)",
+      "Read(./**/.env.*)",
+      "Bash(cat .env*)",
+      "Bash(rm -rf *)",
+      "Bash(git reset --hard *)"
     ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "excludedCommands": [
+      "docker"
+    ],
+    "filesystem": {
+      "denyRead": [
+        "./.env",
+        "./**/.env.*",
+        "./**/appsettings.Production.json"
+      ]
+    }
   },
   "hooks": {
     "PreToolUse": [
