@@ -9,9 +9,16 @@ async function ProductDetails({ params }: { params: Promise<{ id: string }> }) {
 
     return (
         <article className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-violet-600">
-                {product.categoryName ?? "Other"}
-            </span>
+            {product.categoryId !== null ? (
+                <Link
+                    href={`/categories/${product.categoryId}`}
+                    className="text-xs font-semibold uppercase tracking-wide text-violet-600 hover:text-violet-800"
+                >
+                    {product.categoryName}
+                </Link>
+            ) : (
+                <span className="text-xs font-semibold uppercase tracking-wide text-violet-600">Other</span>
+            )}
             <h1 className="mt-2 text-3xl font-bold tracking-tight">{product.name}</h1>
             <p className="mt-4 max-w-2xl text-slate-600">{product.description}</p>
             <div className="mt-8 flex items-center gap-6">
