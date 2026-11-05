@@ -9,7 +9,11 @@ namespace ProductsApi.Controllers;
 [Route("api/reports")]
 public class ReportsController(AppDbContext db) : ControllerBase
 {
-    // Monthly sales report. The JSON format is consumed by the finance team's Excel macro - don't change it.
+    /// <summary>
+    /// Monthly sales report as JSON. The format is a contract with the finance team's Excel macro - don't change it.
+    /// </summary>
+    /// <param name="year">Report year, e.g. 2026.</param>
+    /// <param name="month">Report month, 1-12.</param>
     [HttpGet("sales")]
     public async Task<IActionResult> Sales([FromQuery] int year, [FromQuery] int month, CancellationToken ct)
     {
