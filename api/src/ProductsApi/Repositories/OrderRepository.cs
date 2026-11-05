@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProductsApi.Contracts;
 using ProductsApi.Data;
 using ProductsApi.Domain;
 
@@ -6,8 +7,7 @@ namespace ProductsApi.Repositories;
 
 public interface IOrderRepository
 {
-    Task<List<Order>> GetAllAsync(CancellationToken ct);
-    Task<List<OrderLine>> GetLinesAsync(int orderId, CancellationToken ct);
+    Task<List<OrderDto>> GetAllAsync(CancellationToken ct);
     Task<Order?> GetByIdAsync(int id, CancellationToken ct);
     Task AddAsync(Order order, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
@@ -15,17 +15,23 @@ public interface IOrderRepository
 
 public class OrderRepository(AppDbContext db) : IOrderRepository
 {
-    public Task<List<Order>> GetAllAsync(CancellationToken ct) =>
+    // One query for orders + lines + product names, projected straight into DTOs.
+    // (It used to be one query for the orders and then one more per order: 1 + 1000.)
+    public Task<List<OrderDto>> GetAllAsync(CancellationToken ct) =>
         db.Orders
             .AsNoTracking()
             .OrderByDescending(o => o.CreatedAtUtc)
-            .ToListAsync(ct);
-
-    public Task<List<OrderLine>> GetLinesAsync(int orderId, CancellationToken ct) =>
-        db.OrderLines
-            .AsNoTracking()
-            .Include(l => l.Product)
-            .Where(l => l.OrderId == orderId)
+            .Select(o => new OrderDto(
+                o.Id,
+                o.CustomerEmail,
+                o.CreatedAtUtc,
+                o.Subtotal,
+                o.ShippingCost,
+                o.Total,
+                o.Lines
+                    .OrderBy(l => l.Id)
+                    .Select(l => new OrderLineDto(l.ProductId, l.Product.Name, l.Quantity, l.UnitPrice, l.LineTotal))
+                    .ToList()))
             .ToListAsync(ct);
 
     public Task<Order?> GetByIdAsync(int id, CancellationToken ct) =>

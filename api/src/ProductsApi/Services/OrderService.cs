@@ -20,19 +20,7 @@ public class OrderService(
 {
     private const decimal FreeShippingThreshold = 100m;
 
-    public async Task<IReadOnlyList<OrderDto>> GetAllAsync(CancellationToken ct)
-    {
-        var all = await orders.GetAllAsync(ct);
-        var result = new List<OrderDto>(all.Count);
-
-        foreach (var order in all)
-        {
-            var lines = await orders.GetLinesAsync(order.Id, ct);
-            result.Add(ToDto(order, lines));
-        }
-
-        return result;
-    }
+    public async Task<IReadOnlyList<OrderDto>> GetAllAsync(CancellationToken ct) => await orders.GetAllAsync(ct);
 
     public async Task<OrderDto?> GetByIdAsync(int id, CancellationToken ct)
     {
