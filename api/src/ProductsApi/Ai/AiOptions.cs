@@ -20,11 +20,18 @@ public sealed class AiOptions
     public OllamaSettings Ollama { get; set; } = new();
 
     public SupportSettings Support { get; set; } = new();
+
+    public BudgetSettings Budget { get; set; } = new();
+
+    public RateLimitSettings RateLimit { get; set; } = new();
 }
 
 public sealed class OpenAISettings
 {
     public string ChatModel { get; set; } = "gpt-6-luna";
+
+    // Used when the primary model fails (outage, 429, 5xx). Null = no fallback.
+    public string? FallbackChatModel { get; set; }
 
     public string EmbeddingModel { get; set; } = "text-embedding-3-small";
 
@@ -50,4 +57,29 @@ public sealed class SupportSettings
 
     // How many chunks RAG puts into the prompt.
     public int TopK { get; set; } = 4;
+}
+
+public sealed class BudgetSettings
+{
+    // List prices of the chat model in USD per 1M tokens (gpt-6-luna, Nov 2026). Update them with the model.
+    public decimal InputUsdPerMillionTokens { get; set; } = 0.10m;
+
+    public decimal OutputUsdPerMillionTokens { get; set; } = 0.50m;
+
+    // Hard stop for ONE HTTP request, across all model calls it makes (an agent makes several).
+    public decimal MaxUsdPerRequest { get; set; } = 0.02m;
+
+    // Output tokens assumed for the estimate when a call doesn't set MaxOutputTokens.
+    public int AssumedOutputTokens { get; set; } = 1_000;
+
+    public decimal Cost(long inputTokens, long outputTokens) =>
+        (inputTokens * InputUsdPerMillionTokens + outputTokens * OutputUsdPerMillionTokens) / 1_000_000m;
+}
+
+public sealed class RateLimitSettings
+{
+    // Requests per client per window for every endpoint that calls a model.
+    public int PermitLimit { get; set; } = 20;
+
+    public int WindowSeconds { get; set; } = 60;
 }

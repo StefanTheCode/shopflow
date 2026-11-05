@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using ProductsApi.Ai;
 using ProductsApi.Contracts;
 using ProductsApi.Services;
@@ -40,6 +41,7 @@ public class ProductsController(IProductService products) : ControllerBase
     // Search by meaning, not by keywords. ProductSearch is injected per action, so the rest
     // of this controller keeps working when no AI provider is configured.
     [HttpGet("semantic-search")]
+    [EnableRateLimiting(AiRateLimits.Policy)]
     public async Task<ActionResult<IReadOnlyList<ProductSearchResult>>> SemanticSearch(
         [FromQuery] string q,
         [FromServices] ProductSearch search,

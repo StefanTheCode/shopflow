@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using ProductsApi.Ai;
 using ProductsApi.Contracts;
 
@@ -6,6 +7,7 @@ namespace ProductsApi.Controllers;
 
 [ApiController]
 [Route("api/ai/products")]
+[EnableRateLimiting(AiRateLimits.Policy)]
 public class CopywriterController(ProductCopywriter copywriter) : ControllerBase
 {
     [HttpPost("{id:int}/copy")]

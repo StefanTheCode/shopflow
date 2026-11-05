@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using ProductsApi.Ai;
 using ProductsApi.Ai.Agents;
 using ProductsApi.Contracts;
 
@@ -6,6 +8,7 @@ namespace ProductsApi.Controllers;
 
 [ApiController]
 [Route("api/support/agent")]
+[EnableRateLimiting(AiRateLimits.Policy)]
 public class SupportAgentController(SupportAgent agent) : ControllerBase
 {
     // Send a chat message. Omit conversationId to start a new conversation.

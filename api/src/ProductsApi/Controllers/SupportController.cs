@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using ProductsApi.Ai;
 using ProductsApi.Ai.Support;
 using ProductsApi.Contracts;
 
@@ -6,6 +8,7 @@ namespace ProductsApi.Controllers;
 
 [ApiController]
 [Route("api/support")]
+[EnableRateLimiting(AiRateLimits.Policy)]
 public class SupportController : ControllerBase
 {
     // Reads docs/policies/*.md, chunks + embeds them and replaces the PolicyChunks table.

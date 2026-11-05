@@ -41,6 +41,7 @@ public class ProductsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting("Ai:RateLimit:PermitLimit", "10000"); // RateLimitingTests turn it down on purpose
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
