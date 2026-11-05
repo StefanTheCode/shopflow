@@ -72,6 +72,7 @@ public class ProductService(
         product.Price = request.Price;
         product.Stock = request.Stock;
         product.CategoryId = request.CategoryId;
+        product.Embedding = null; // the text may have changed - the next embeddings backfill re-embeds it
 
         await products.SaveChangesAsync(ct);
         return ToDto(product);

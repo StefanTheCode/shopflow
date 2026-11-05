@@ -1,3 +1,5 @@
+using Pgvector;
+
 namespace ProductsApi.Domain;
 
 public class Product
@@ -13,4 +15,8 @@ public class Product
     public Category? Category { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }
+
+    // Semantic search (B2): text-embedding-3-small vector of name + category + description.
+    // Null until POST /api/ai/embeddings/backfill runs, and again after the text changes.
+    public Vector? Embedding { get; set; }
 }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Pgvector.EntityFrameworkCore;
 using ProductsApi;
 using ProductsApi.Ai;
 using ProductsApi.Data;
@@ -14,7 +15,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Products")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Products"), npgsql => npgsql.UseVector()));
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IProductRepository, ProductRepository>();

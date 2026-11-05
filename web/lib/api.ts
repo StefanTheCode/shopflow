@@ -35,6 +35,11 @@ export type Order = {
     lines: OrderLine[];
 };
 
+export type ProductSearchResult = {
+    product: Product;
+    similarity: number;
+};
+
 export type ProductCopy = {
     headline: string;
     description: string;
@@ -62,7 +67,7 @@ export async function toApiError(path: string, res: Response): Promise<ApiError>
 async function get<T>(path: string): Promise<T> {
     const res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
     if (!res.ok) {
-        throw new Error(`API ${path} returned ${res.status}`);
+        throw await toApiError(path, res);
     }
     return (await res.json()) as T;
 }
@@ -82,6 +87,12 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
 
 export function getProducts(): Promise<PagedResult<Product>> {
     return get<PagedResult<Product>>("/api/products?page=1&pageSize=100");
+}
+
+export function semanticSearch(q: string, take = 6): Promise<ProductSearchResult[]> {
+    return get<ProductSearchResult[]>(
+        `/api/products/semantic-search?q=${encodeURIComponent(q)}&take=${take}`,
+    );
 }
 
 export function getProductCount(): Promise<number> {

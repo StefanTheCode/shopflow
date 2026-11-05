@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ProductsApi.Ai;
 using ProductsApi.Contracts;
 using ProductsApi.Services;
 
@@ -28,6 +29,18 @@ public class ProductsController(IProductService products) : ControllerBase
     public async Task<ActionResult<int>> Count(CancellationToken ct)
     {
         return Ok(await products.CountAsync(ct));
+    }
+
+    // Search by meaning, not by keywords. ProductSearch is injected per action, so the rest
+    // of this controller keeps working when no AI provider is configured.
+    [HttpGet("semantic-search")]
+    public async Task<ActionResult<IReadOnlyList<ProductSearchResult>>> SemanticSearch(
+        [FromQuery] string q,
+        [FromServices] ProductSearch search,
+        [FromQuery] int take = 5,
+        CancellationToken ct = default)
+    {
+        return Ok(await search.SearchAsync(q, take, ct));
     }
 
     [HttpPost]

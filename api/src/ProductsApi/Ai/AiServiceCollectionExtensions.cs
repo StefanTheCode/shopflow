@@ -33,7 +33,20 @@ public static class AiServiceCollectionExtensions
             };
         });
 
+        builder.Services.AddEmbeddingGenerator(services =>
+        {
+            var ai = services.GetRequiredService<IOptions<AiOptions>>().Value;
+            return ai.Provider switch
+            {
+                AiProvider.OpenAI => CreateOpenAIClient(ai.OpenAI).GetEmbeddingClient(ai.OpenAI.EmbeddingModel).AsIEmbeddingGenerator(),
+                AiProvider.Ollama => new OllamaApiClient(ai.Ollama.Endpoint, ai.Ollama.EmbeddingModel),
+                _ => throw new AiNotConfiguredException($"Unknown AI provider '{ai.Provider}'."),
+            };
+        });
+
         builder.Services.AddScoped<ProductCopywriter>();
+        builder.Services.AddScoped<ProductEmbeddings>();
+        builder.Services.AddScoped<ProductSearch>();
         builder.Services.AddExceptionHandler<AiExceptionHandler>();
 
         return builder;

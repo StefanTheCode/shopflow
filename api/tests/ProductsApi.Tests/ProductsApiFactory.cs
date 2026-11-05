@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Pgvector.EntityFrameworkCore;
 using ProductsApi.Data;
 using ProductsApi.Tests.Fakes;
 
@@ -23,6 +24,8 @@ public class ProductsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public FakeChatClient ChatClient { get; } = new();
 
+    public FakeEmbeddingGenerator EmbeddingGenerator { get; } = new();
+
     public bool UseFakeAi { get; init; } = true;
 
     private string TestConnection => new NpgsqlConnectionStringBuilder(AdminConnection) { Database = _database }.ConnectionString;
@@ -41,12 +44,14 @@ public class ProductsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
-            services.AddDbContext<AppDbContext>(options => options.UseNpgsql(TestConnection));
+            services.AddDbContext<AppDbContext>(options => options.UseNpgsql(TestConnection, npgsql => npgsql.UseVector()));
 
             if (UseFakeAi)
             {
                 services.RemoveAll<IChatClient>();
                 services.AddSingleton<IChatClient>(ChatClient);
+                services.RemoveAll<IEmbeddingGenerator<string, Embedding<float>>>();
+                services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(EmbeddingGenerator);
             }
         });
     }

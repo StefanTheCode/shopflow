@@ -12,6 +12,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("vector");
+
         modelBuilder.Entity<Product>(product =>
         {
             product.Property(p => p.Name).HasMaxLength(120);
@@ -22,6 +24,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany(c => c.Products)
                 .HasForeignKey(p => p.CategoryId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            product.Property(p => p.Embedding).HasColumnType("vector(1536)");
+            // HNSW index for cosine distance. 16 products don't need it - 100k do.
+            product.HasIndex(p => p.Embedding)
+                .HasMethod("hnsw")
+                .HasOperators("vector_cosine_ops");
         });
 
         modelBuilder.Entity<Category>(category =>

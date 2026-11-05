@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Pgvector;
+using Pgvector.EntityFrameworkCore;
 using ProductsApi.Contracts;
 using ProductsApi.Data;
 using ProductsApi.Domain;
@@ -11,6 +13,8 @@ public interface IProductRepository
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct);
+    Task<List<Product>> GetForEmbeddingAsync(bool includeAlreadyEmbedded, CancellationToken ct);
+    Task<List<ProductSearchResult>> SearchByEmbeddingAsync(Vector query, int take, CancellationToken ct);
     Task AddAsync(Product product, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
     void Remove(Product product);
@@ -50,6 +54,25 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         db.Products
             .Include(p => p.Category)
             .Where(p => ids.Contains(p.Id))
+            .ToListAsync(ct);
+
+    public Task<List<Product>> GetForEmbeddingAsync(bool includeAlreadyEmbedded, CancellationToken ct) =>
+        db.Products
+            .Include(p => p.Category)
+            .Where(p => includeAlreadyEmbedded || p.Embedding == null)
+            .OrderBy(p => p.Id)
+            .ToListAsync(ct);
+
+    // Nearest neighbours by cosine distance (pgvector operator <=>). Similarity = 1 - distance.
+    public Task<List<ProductSearchResult>> SearchByEmbeddingAsync(Vector query, int take, CancellationToken ct) =>
+        db.Products
+            .AsNoTracking()
+            .Where(p => p.Embedding != null)
+            .OrderBy(p => p.Embedding!.CosineDistance(query))
+            .Take(take)
+            .Select(p => new ProductSearchResult(
+                new ProductDto(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Category != null ? p.Category.Name : null),
+                1 - p.Embedding!.CosineDistance(query)))
             .ToListAsync(ct);
 
     public async Task AddAsync(Product product, CancellationToken ct) =>
