@@ -1,6 +1,7 @@
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Serialization;
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ProductsApi.Reports;
 
@@ -34,14 +35,15 @@ public class CategorySales
 public static class SalesReportBuilder
 {
     // Finance's Excel macro depends on this exact format: camelCase, enums as strings,
-    // dates as yyyy-MM-dd, and no null properties.
-    private static readonly JsonSerializerSettings Settings = new()
+    // dates as yyyy-MM-dd, and no null properties. SalesReportContractTests guards it.
+    private static readonly JsonSerializerOptions Options = new()
     {
-        ContractResolver = new CamelCasePropertyNamesContractResolver(),
-        NullValueHandling = NullValueHandling.Ignore,
-        DateFormatString = "yyyy-MM-dd",
-        Formatting = Formatting.Indented,
-        Converters = { new StringEnumConverter() },
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        WriteIndented = true,
+        // Escape like Newtonsoft.Json did: keep non-ASCII letters and characters like ' & < > as they are.
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        Converters = { new JsonStringEnumConverter(), new DateWithoutTimeConverter() },
     };
 
     public static string Build(int year, int month, IReadOnlyCollection<SaleLine> lines)
@@ -71,6 +73,18 @@ public static class SalesReportBuilder
                 .ToList(),
         };
 
-        return JsonConvert.SerializeObject(report, Settings);
+        return JsonSerializer.Serialize(report, Options);
     }
+}
+
+// Writes DateTime as "yyyy-MM-dd" (what Newtonsoft's DateFormatString did).
+internal sealed class DateWithoutTimeConverter : JsonConverter<DateTime>
+{
+    private const string Format = "yyyy-MM-dd";
+
+    public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+        DateTime.ParseExact(reader.GetString()!, Format, CultureInfo.InvariantCulture);
+
+    public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options) =>
+        writer.WriteStringValue(value.ToString(Format, CultureInfo.InvariantCulture));
 }
