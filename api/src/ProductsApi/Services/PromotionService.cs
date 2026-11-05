@@ -6,14 +6,14 @@ namespace ProductsApi.Services;
 
 public interface IPromotionService
 {
-    Task<IReadOnlyList<PromotionDto>> GetAllAsync();
+    Task<IReadOnlyList<PromotionDto>> GetAllAsync(CancellationToken ct);
     Task<PromotionDto?> GetByIdAsync(int id, CancellationToken ct);
     Task<PromotionDto> CreateAsync(CreatePromotionRequest request, CancellationToken ct);
 }
 
 public class PromotionService(IPromotionRepository promotions, ICategoryRepository categories) : IPromotionService
 {
-    public async Task<IReadOnlyList<PromotionDto>> GetAllAsync() => await promotions.GetAllAsync();
+    public async Task<IReadOnlyList<PromotionDto>> GetAllAsync(CancellationToken ct) => await promotions.GetAllAsync(ct);
 
     public Task<PromotionDto?> GetByIdAsync(int id, CancellationToken ct) => promotions.GetByIdAsync(id, ct);
 

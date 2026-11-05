@@ -7,7 +7,7 @@ namespace ProductsApi.Repositories;
 
 public interface IPromotionRepository
 {
-    Task<List<PromotionDto>> GetAllAsync();
+    Task<List<PromotionDto>> GetAllAsync(CancellationToken ct);
     Task<PromotionDto?> GetByIdAsync(int id, CancellationToken ct);
     Task<List<Promotion>> GetActiveAsync(DateOnly date, CancellationToken ct);
     Task<bool> HasOverlapAsync(int categoryId, DateOnly validFrom, DateOnly validTo, CancellationToken ct);
@@ -17,13 +17,13 @@ public interface IPromotionRepository
 
 public class PromotionRepository(AppDbContext db) : IPromotionRepository
 {
-    public Task<List<PromotionDto>> GetAllAsync() =>
+    public Task<List<PromotionDto>> GetAllAsync(CancellationToken ct) =>
         db.Promotions
             .AsNoTracking()
             .OrderBy(p => p.ValidFrom)
             .ThenBy(p => p.Id)
             .Select(p => new PromotionDto(p.Id, p.CategoryId, p.Category.Name, p.Percent, p.ValidFrom, p.ValidTo))
-            .ToListAsync();
+            .ToListAsync(ct);
 
     public Task<PromotionDto?> GetByIdAsync(int id, CancellationToken ct) =>
         db.Promotions

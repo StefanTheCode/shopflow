@@ -39,9 +39,11 @@ app.MapControllers();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
+    // Ctrl+C during startup cancels the migration and the seeding.
+    var stopping = app.Lifetime.ApplicationStopping;
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.MigrateAsync();
-    await SeedData.EnsureSeededAsync(db);
+    await db.Database.MigrateAsync(stopping);
+    await SeedData.EnsureSeededAsync(db, stopping);
 }
 
 app.Run();

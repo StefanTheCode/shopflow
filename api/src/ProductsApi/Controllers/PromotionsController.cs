@@ -9,9 +9,9 @@ namespace ProductsApi.Controllers;
 public class PromotionsController(IPromotionService promotions) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<PromotionDto>>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<PromotionDto>>> GetAll(CancellationToken ct)
     {
-        return Ok(await promotions.GetAllAsync());
+        return Ok(await promotions.GetAllAsync(ct));
     }
 
     [HttpGet("{id:int}")]
