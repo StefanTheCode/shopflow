@@ -3,107 +3,52 @@ using ProductsApi.Legacy.Pricing;
 
 namespace ProductsApi.Legacy;
 
-// PricingEngine - moved over from the old monolith in 2019.
-// Nobody fully remembers every rule in here. It works, finance trusts the numbers,
-// and there are no tests. Change with care.
+// PricingEngine - moved over from the old monolith in 2019, refactored into small rules in 2026.
+// The behaviour (including the odd parts) is locked by PricingEngineCharacterizationTests.
+// The rules live in Legacy/Pricing/: coupons, tier discounts, quantity breaks, category caps.
 public static class PricingEngine
 {
     public static decimal Calculate(Product product, int quantity, CustomerTier tier, string? couponCode, DateTime? now = null)
     {
-        var today = now ?? DateTime.Now;
-        decimal price = product.Price;
-        decimal discountPercent = 0;
-        bool isGiftCard = false;
-        bool couponApplied = false;
-        string categoryName = "";
-
-        if (product.Category != null)
-        {
-            categoryName = product.Category.Name;
-        }
+        var today = now ?? DateTime.Now; // server local time - kept for compatibility
 
         // gift cards are never discounted (legal said so)
-        if (product.CategoryId == null)
-        {
-            if (product.Name != null && product.Name.StartsWith("Gift Card"))
-            {
-                isGiftCard = true;
-            }
-        }
-
-        if (isGiftCard)
+        if (IsGiftCard(product))
         {
             return product.Price;
         }
 
-        // ---- coupons ----
-        ICouponRule? coupon = null;
-        if (couponCode != null)
-        {
-            var code = couponCode.ToUpper();
-            coupon = CouponRules.Find(code);
+        var categoryName = product.Category?.Name ?? "";
+        var price = product.Price;
+        decimal discountPercent = 0;
 
-            if (coupon != null)
-            {
-                var result = coupon.Apply(code, price, tier, today);
-                price = result.Price;
-                discountPercent = discountPercent + result.DiscountPercent;
-                couponApplied = result.Applied;
-            }
+        // 1. coupon
+        var code = couponCode?.ToUpper();
+        var coupon = code is null ? null : CouponRules.Find(code);
+        var couponResult = coupon is null ? CouponResult.NotApplied(price) : coupon.Apply(code!, price, tier, today);
+        price = couponResult.Price;
+        discountPercent += couponResult.DiscountPercent;
+
+        // 2. tier
+        discountPercent += TierDiscount.PercentFor(tier, categoryName);
+
+        // 3. quantity break - unless the coupon says it doesn't stack (Black Friday)
+        if (!couponResult.Applied || coupon!.StacksWithQuantityBreaks)
+        {
+            discountPercent += QuantityBreak.PercentFor(quantity);
         }
 
-        discountPercent = discountPercent + TierDiscount.PercentFor(tier, categoryName);
+        // 4. category cap, minimum price, category adjustment
+        var category = CategoryRules.For(categoryName);
+        discountPercent = Math.Min(discountPercent, category.MaxDiscountPercent);
 
-        // some coupons (Black Friday) do not stack with quantity breaks
-        var stacksWithQuantityBreaks = !(couponApplied && coupon is { StacksWithQuantityBreaks: false });
-        if (stacksWithQuantityBreaks)
-        {
-            discountPercent = discountPercent + QuantityBreak.PercentFor(quantity);
-        }
+        price -= price * discountPercent / 100m;
+        price = Math.Max(price, 1.00m); // minimum price
+        price = category.AdjustFinalPrice(price);
 
-        // ---- category caps ----
-        if (categoryName == "Electronics")
-        {
-            if (discountPercent > 15)
-            {
-                discountPercent = 15;
-            }
-        }
-        else if (categoryName == "Books")
-        {
-            // books: fixed price law, max 5%
-            if (discountPercent > 5)
-            {
-                discountPercent = 5;
-            }
-        }
-        else
-        {
-            if (discountPercent > 40)
-            {
-                discountPercent = 40;
-            }
-        }
-
-        price = price - (price * discountPercent / 100m);
-
-        // ---- minimum price ----
-        if (price < 1.00m)
-        {
-            price = 1.00m;
-        }
-
-        // HACK: outdoor gear over 100 always ends in .99 (pricing team request)
-        if (categoryName == "Outdoor")
-        {
-            if (price > 100)
-            {
-                price = Math.Floor(price) + 0.99m;
-            }
-        }
-
-        price = Math.Round(price, 2);
-
-        return price;
+        return Math.Round(price, 2); // MidpointRounding.ToEven (banker's rounding) - kept for compatibility
     }
+
+    private static bool IsGiftCard(Product product) =>
+        product.CategoryId == null && product.Name != null && product.Name.StartsWith("Gift Card");
 }
