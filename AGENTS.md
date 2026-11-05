@@ -27,6 +27,8 @@ cd web && npm run lint && npm test            # eslint + vitest
 - The API migrates and seeds the database on startup (16 products, 4 categories, 1000 orders).
 - `./lesson.ps1 u05` / `./lesson.sh u05` resets the repo and the database to a lesson state.
 - Windows: stop `dotnet run` before `dotnet test`, a running API locks the DLLs.
+- Parallel work: `claude -w <name>` creates a worktree in `.claude/worktrees/<name>/` (gitignored files listed in
+  `.worktreeinclude` are copied). Run `cd web && npm install` there before any web command.
 
 ## Rules for every change
 

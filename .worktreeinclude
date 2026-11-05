@@ -1,0 +1,12 @@
+# Gitignored files Claude Code copies into every new worktree (claude -w <name> -> .claude/worktrees/<name>/).
+# Same syntax as .gitignore. Only small local config belongs here - never node_modules, bin/obj or .next:
+# in a new worktree run `cd web && npm install` (and the API restores its packages on the first build).
+#
+# Committed files (.env with the fake course secrets, appsettings*.json) are already in every worktree.
+
+# Your personal Claude Code settings and notes
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Local web settings, if you created one (e.g. API_URL=http://localhost:5081 for a second API on another port)
+web/.env.local
