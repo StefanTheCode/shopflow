@@ -52,62 +52,13 @@ public static class PricingEngine
             }
         }
 
-        // ---- tier discounts ----
-        if (tier == CustomerTier.Gold)
-        {
-            if (categoryName == "Electronics")
-            {
-                discountPercent = discountPercent + 7;
-            }
-            else
-            {
-                discountPercent = discountPercent + 10;
-            }
-        }
-        else if (tier == CustomerTier.Silver)
-        {
-            if (categoryName == "Electronics")
-            {
-                discountPercent = discountPercent + 3;
-            }
-            else
-            {
-                discountPercent = discountPercent + 5;
-            }
-        }
-        else
-        {
-            // regular customers get nothing here
-        }
-
-        // ---- quantity breaks ----
-        // 10 or more items = 5% off, 50 or more = 8% off
-        if (quantity > 10)
-        {
-            if (quantity >= 50)
-            {
-                discountPercent = discountPercent + 8;
-            }
-            else
-            {
-                discountPercent = discountPercent + 5;
-            }
-        }
+        discountPercent = discountPercent + TierDiscount.PercentFor(tier, categoryName);
 
         // some coupons (Black Friday) do not stack with quantity breaks
-        if (couponApplied && coupon is { StacksWithQuantityBreaks: false })
+        var stacksWithQuantityBreaks = !(couponApplied && coupon is { StacksWithQuantityBreaks: false });
+        if (stacksWithQuantityBreaks)
         {
-            if (quantity > 10)
-            {
-                if (quantity >= 50)
-                {
-                    discountPercent = discountPercent - 8;
-                }
-                else
-                {
-                    discountPercent = discountPercent - 5;
-                }
-            }
+            discountPercent = discountPercent + QuantityBreak.PercentFor(quantity);
         }
 
         // ---- category caps ----
