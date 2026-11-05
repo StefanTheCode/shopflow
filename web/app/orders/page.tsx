@@ -35,7 +35,17 @@ async function OrdersTable() {
 export default function OrdersPage() {
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-bold tracking-tight">Recent orders</h1>
+            <div className="flex items-center justify-between gap-4">
+                <h1 className="text-3xl font-bold tracking-tight">Recent orders</h1>
+                {/* Served by app/orders/export.csv/route.ts, which proxies the API's CSV export. */}
+                <a
+                    href="/orders/export.csv"
+                    download
+                    className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:border-violet-400 hover:text-slate-900"
+                >
+                    Download CSV
+                </a>
+            </div>
             <Suspense fallback={<p className="text-slate-500">Loading orders...</p>}>
                 <OrdersTable />
             </Suspense>

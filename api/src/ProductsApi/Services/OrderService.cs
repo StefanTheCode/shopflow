@@ -8,6 +8,7 @@ namespace ProductsApi.Services;
 public interface IOrderService
 {
     Task<IReadOnlyList<OrderDto>> GetAllAsync(CancellationToken ct);
+    Task<string> ExportCsvAsync(CancellationToken ct);
     Task<OrderDto?> GetByIdAsync(int id, CancellationToken ct);
     Task<OrderDto> CreateAsync(CreateOrderRequest request, CancellationToken ct);
 }
@@ -21,6 +22,8 @@ public class OrderService(
     private const decimal FreeShippingThreshold = 100m;
 
     public async Task<IReadOnlyList<OrderDto>> GetAllAsync(CancellationToken ct) => await orders.GetAllAsync(ct);
+
+    public async Task<string> ExportCsvAsync(CancellationToken ct) => OrderCsv.Write(await orders.GetAllAsync(ct));
 
     public async Task<OrderDto?> GetByIdAsync(int id, CancellationToken ct)
     {

@@ -44,11 +44,16 @@ export type Order = {
     lines: OrderLine[];
 };
 
-async function get<T>(path: string): Promise<T> {
+async function request(path: string): Promise<Response> {
     const res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
     if (!res.ok) {
         throw new Error(`API ${path} returned ${res.status}`);
     }
+    return res;
+}
+
+async function get<T>(path: string): Promise<T> {
+    const res = await request(path);
     return (await res.json()) as T;
 }
 
@@ -88,4 +93,10 @@ export function getCategoryProducts(categoryId: number): Promise<Product[]> {
 
 export function getOrders(): Promise<Order[]> {
     return get<Order[]>("/api/orders");
+}
+
+// All orders as CSV (OrderId, CreatedAtUtc, CustomerEmail, Items, Subtotal, ShippingCost, Total).
+export async function getOrdersCsv(): Promise<string> {
+    const res = await request("/api/orders/export.csv");
+    return res.text();
 }

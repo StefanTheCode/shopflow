@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using ProductsApi.Contracts;
 using ProductsApi.Services;
@@ -12,6 +13,13 @@ public class OrdersController(IOrderService orders) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<OrderDto>>> GetAll(CancellationToken ct)
     {
         return Ok(await orders.GetAllAsync(ct));
+    }
+
+    [HttpGet("export.csv")]
+    public async Task<IActionResult> ExportCsv(CancellationToken ct)
+    {
+        var csv = await orders.ExportCsvAsync(ct);
+        return File(Encoding.UTF8.GetBytes(csv), "text/csv", "orders.csv");
     }
 
     [HttpGet("{id:int}")]
