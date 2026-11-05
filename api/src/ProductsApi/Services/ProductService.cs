@@ -9,6 +9,7 @@ public interface IProductService
     Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, CancellationToken ct);
     Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
+    Task<IReadOnlyList<ProductDto>> GetLowStockAsync(int threshold, CancellationToken ct);
     Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct);
     Task<ProductDto?> UpdateAsync(int id, UpdateProductRequest request, CancellationToken ct);
     Task<bool> DeleteAsync(int id, CancellationToken ct);
@@ -33,6 +34,16 @@ public class ProductService(
     }
 
     public Task<int> CountAsync(CancellationToken ct) => products.CountAsync(ct);
+
+    public async Task<IReadOnlyList<ProductDto>> GetLowStockAsync(int threshold, CancellationToken ct)
+    {
+        if (threshold is < 0 or > 1_000)
+        {
+            throw new ArgumentException("Threshold must be between 0 and 1000.", nameof(threshold));
+        }
+
+        return await products.GetLowStockAsync(threshold, ct);
+    }
 
     public async Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct)
     {

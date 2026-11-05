@@ -31,6 +31,12 @@ public class ProductsController(IProductService products) : ControllerBase
         return Ok(await products.CountAsync(ct));
     }
 
+    [HttpGet("low-stock")]
+    public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetLowStock([FromQuery] int threshold = 5, CancellationToken ct = default)
+    {
+        return Ok(await products.GetLowStockAsync(threshold, ct));
+    }
+
     // Search by meaning, not by keywords. ProductSearch is injected per action, so the rest
     // of this controller keeps working when no AI provider is configured.
     [HttpGet("semantic-search")]

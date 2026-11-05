@@ -73,4 +73,20 @@ public class ProductsEndpointsTests(ProductsApiFactory factory) : IClassFixture<
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
+
+    [Fact]
+    public async Task GetLowStock_ReturnsProductsAtOrBelowTheThreshold_LowestFirst()
+    {
+        var products = await _client.GetFromJsonAsync<List<ProductDto>>("/api/products/low-stock?threshold=5", TestContext.Current.CancellationToken);
+
+        products!.Select(p => p.Name).Should().Equal("Coffee Grinder", "USB-C Dock", "Camping Stove");
+    }
+
+    [Fact]
+    public async Task GetLowStock_NegativeThreshold_Returns400()
+    {
+        var response = await _client.GetAsync("/api/products/low-stock?threshold=-1", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
 }

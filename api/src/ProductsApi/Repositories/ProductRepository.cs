@@ -13,6 +13,7 @@ public interface IProductRepository
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct);
+    Task<List<ProductDto>> GetLowStockAsync(int threshold, CancellationToken ct);
     Task<List<Product>> GetForEmbeddingAsync(bool includeAlreadyEmbedded, CancellationToken ct);
     Task<List<ProductSearchResult>> SearchByEmbeddingAsync(Vector query, int take, CancellationToken ct);
     Task AddAsync(Product product, CancellationToken ct);
@@ -54,6 +55,14 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         db.Products
             .Include(p => p.Category)
             .Where(p => ids.Contains(p.Id))
+            .ToListAsync(ct);
+
+    public Task<List<ProductDto>> GetLowStockAsync(int threshold, CancellationToken ct) =>
+        db.Products
+            .AsNoTracking()
+            .Where(p => p.Stock <= threshold)
+            .OrderBy(p => p.Stock).ThenBy(p => p.Id)
+            .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Category != null ? p.Category.Name : null))
             .ToListAsync(ct);
 
     public Task<List<Product>> GetForEmbeddingAsync(bool includeAlreadyEmbedded, CancellationToken ct) =>

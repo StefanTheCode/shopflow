@@ -2,9 +2,11 @@
   <Folder Name="/api/src/">
     <Project Path="api/src/ProductsApi/ProductsApi.csproj" />
     <Project Path="api/src/ProductsApi.Reports/ProductsApi.Reports.csproj" />
+    <Project Path="api/src/ShopFlow.Mcp/ShopFlow.Mcp.csproj" />
   </Folder>
   <Folder Name="/api/tests/">
     <Project Path="api/tests/ProductsApi.Tests/ProductsApi.Tests.csproj" />
     <Project Path="api/tests/ProductsApi.Reports.Tests/ProductsApi.Reports.Tests.csproj" />
+    <Project Path="api/tests/ShopFlow.Mcp.Tests/ShopFlow.Mcp.Tests.csproj" />
   </Folder>
 </Solution>
