@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getProducts } from "@/lib/api";
+import { getProductCount, getProducts } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
 async function ProductGrid({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -36,12 +36,22 @@ async function ProductGrid({ searchParams }: { searchParams: Promise<{ q?: strin
     );
 }
 
+async function ProductCount() {
+    const count = await getProductCount();
+    return <span className="text-slate-500"> · {count} products</span>;
+}
+
 export default function Home({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
     return (
         <div className="space-y-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Products</h1>
+                    <h1 className="text-3xl font-bold tracking-tight">
+                        Products
+                        <Suspense fallback={null}>
+                            <ProductCount />
+                        </Suspense>
+                    </h1>
                     <p className="text-slate-600">
                         Everything a developer needs on the desk - and on the trail.
                     </p>

@@ -8,6 +8,7 @@ public interface IProductService
 {
     Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, CancellationToken ct);
     Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct);
+    Task<int> CountAsync(CancellationToken ct);
     Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct);
     Task<ProductDto?> UpdateAsync(int id, UpdateProductRequest request, CancellationToken ct);
     Task<bool> DeleteAsync(int id, CancellationToken ct);
@@ -30,6 +31,8 @@ public class ProductService(
         var product = await products.GetByIdAsync(id, ct);
         return product is null ? null : ToDto(product);
     }
+
+    public Task<int> CountAsync(CancellationToken ct) => products.CountAsync(ct);
 
     public async Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct)
     {

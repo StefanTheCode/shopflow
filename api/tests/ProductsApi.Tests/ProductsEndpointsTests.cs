@@ -47,6 +47,14 @@ public class ProductsEndpointsTests(ProductsApiFactory factory) : IClassFixture<
     }
 
     [Fact]
+    public async Task Count_ReturnsNumberOfProducts()
+    {
+        var count = await _client.GetFromJsonAsync<int>("/api/products/count", TestContext.Current.CancellationToken);
+
+        count.Should().BeGreaterThanOrEqualTo(16);
+    }
+
+    [Fact]
     public async Task Create_ValidProduct_Returns201()
     {
         var request = new CreateProductRequest("Laptop Stand", "Aluminium stand", 49.00m, 10, 1.2m, CategoryId: 1);

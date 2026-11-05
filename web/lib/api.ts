@@ -47,6 +47,10 @@ export function getProducts(): Promise<PagedResult<Product>> {
     return get<PagedResult<Product>>("/api/products?page=1&pageSize=100");
 }
 
+export function getProductCount(): Promise<number> {
+    return get<number>("/api/products/count");
+}
+
 export function getProduct(id: string): Promise<Product> {
     return get<Product>(`/api/products/${id}`);
 }

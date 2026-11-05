@@ -9,6 +9,7 @@ public interface IProductRepository
 {
     Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, CancellationToken ct);
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
+    Task<int> CountAsync(CancellationToken ct);
     Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct);
     Task AddAsync(Product product, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
@@ -41,6 +42,9 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         db.Products
             .Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public Task<int> CountAsync(CancellationToken ct) =>
+        db.Products.CountAsync(ct);
 
     public Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct) =>
         db.Products

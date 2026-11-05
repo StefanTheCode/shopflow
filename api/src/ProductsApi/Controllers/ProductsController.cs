@@ -24,6 +24,12 @@ public class ProductsController(IProductService products) : ControllerBase
         return product is null ? NotFound() : Ok(product);
     }
 
+    [HttpGet("count")]
+    public async Task<ActionResult<int>> Count(CancellationToken ct)
+    {
+        return Ok(await products.CountAsync(ct));
+    }
+
     [HttpPost]
     public async Task<ActionResult<ProductDto>> Create(CreateProductRequest request, CancellationToken ct)
     {
