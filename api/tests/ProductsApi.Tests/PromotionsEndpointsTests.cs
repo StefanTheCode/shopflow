@@ -36,6 +36,18 @@ public class PromotionsEndpointsTests(ProductsApiFactory factory) : IClassFixtur
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(91)]
+    public async Task Create_PercentOutsideOneToNinety_Returns400(int percent)
+    {
+        var request = new CreatePromotionRequest(CategoryId: 1, percent, new DateOnly(2027, 5, 1), new DateOnly(2027, 5, 31));
+
+        var response = await _client.PostAsJsonAsync("/api/promotions", request, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
     [Fact]
     public async Task Create_UnknownCategory_Returns400()
     {

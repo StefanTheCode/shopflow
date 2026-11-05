@@ -18,14 +18,26 @@ public class PromotionServiceTests
     }
 
     [Fact]
-    public async Task Create_CallsRepository()
+    public async Task Create_ValidRequest_SavesPromotionAndReturnsIt()
     {
+        var validFrom = new DateOnly(2026, 11, 16);
+        var validTo = new DateOnly(2026, 11, 22);
+        Promotion? added = null;
         _categories.Setup(c => c.ExistsAsync(2, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var request = new CreatePromotionRequest(2, 20, new DateOnly(2026, 11, 16), new DateOnly(2026, 11, 22));
+        _promotions
+            .Setup(r => r.AddAsync(It.IsAny<Promotion>(), It.IsAny<CancellationToken>()))
+            .Callback((Promotion promotion, CancellationToken _) => added = promotion);
+        _promotions
+            .Setup(r => r.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .Callback(() => added!.Id = 7); // the database assigns the id on save
+        _promotions
+            .Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PromotionDto(7, 2, "Books", 20, validFrom, validTo));
 
-        await _sut.CreateAsync(request, CancellationToken.None);
+        var result = await _sut.CreateAsync(new CreatePromotionRequest(2, 20, validFrom, validTo), CancellationToken.None);
 
-        _promotions.Verify(r => r.AddAsync(It.IsAny<Promotion>(), It.IsAny<CancellationToken>()), Times.Once);
+        added.Should().BeEquivalentTo(new { CategoryId = 2, Percent = 20, ValidFrom = validFrom, ValidTo = validTo });
+        result.Should().Be(new PromotionDto(7, 2, "Books", 20, validFrom, validTo));
     }
 
     [Fact]

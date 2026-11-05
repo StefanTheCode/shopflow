@@ -36,3 +36,7 @@ cd web && npm run lint && npm test            # eslint + vitest
 - No new NuGet or npm packages without asking.
 - Never read or edit `.env` or `appsettings.Production.json` (real secrets live there in production).
 - Don't touch `api/src/ProductsApi/Legacy/` unless the task is about it.
+
+## Code Review Rules
+
+- Review every change against `REVIEW.md` (the checklist and the severity levels).
