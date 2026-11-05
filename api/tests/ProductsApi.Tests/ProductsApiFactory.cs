@@ -1,15 +1,18 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using ProductsApi.Data;
+using ProductsApi.Tests.Fakes;
 
 namespace ProductsApi.Tests;
 
 // Runs the real API against a fresh, throwaway Postgres database (migrated + seeded on startup).
 // Needs Postgres running: `docker compose up -d` from the repo root.
 // Override the server with SHOPFLOW_TEST_DB (an admin connection string without a database name).
+// AI providers are replaced by fakes - tests never need an API key.
 public class ProductsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private static readonly string AdminConnection =
@@ -17,6 +20,10 @@ public class ProductsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         ?? "Host=localhost;Port=5432;Username=shopflow;Password=shopflow;Database=postgres";
 
     private readonly string _database = $"shopflow_test_{Guid.NewGuid():N}";
+
+    public FakeChatClient ChatClient { get; } = new();
+
+    public bool UseFakeAi { get; init; } = true;
 
     private string TestConnection => new NpgsqlConnectionStringBuilder(AdminConnection) { Database = _database }.ConnectionString;
 
@@ -35,6 +42,12 @@ public class ProductsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.AddDbContext<AppDbContext>(options => options.UseNpgsql(TestConnection));
+
+            if (UseFakeAi)
+            {
+                services.RemoveAll<IChatClient>();
+                services.AddSingleton<IChatClient>(ChatClient);
+            }
         });
     }
 

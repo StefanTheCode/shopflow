@@ -1,3 +1,9 @@
+using System.ClientModel;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
+using OllamaSharp;
+using OpenAI;
+
 namespace ProductsApi.Ai;
 
 public static class AiServiceCollectionExtensions
@@ -15,6 +21,39 @@ public static class AiServiceCollectionExtensions
                 }
             });
 
+        // The rest of the app only ever sees IChatClient. The provider is a config value.
+        builder.Services.AddChatClient(services =>
+        {
+            var ai = services.GetRequiredService<IOptions<AiOptions>>().Value;
+            return ai.Provider switch
+            {
+                AiProvider.OpenAI => CreateOpenAIClient(ai.OpenAI).GetChatClient(ai.OpenAI.ChatModel).AsIChatClient(),
+                AiProvider.Ollama => new OllamaApiClient(ai.Ollama.Endpoint, ai.Ollama.ChatModel),
+                _ => throw new AiNotConfiguredException($"Unknown AI provider '{ai.Provider}'."),
+            };
+        });
+
+        builder.Services.AddScoped<ProductCopywriter>();
+        builder.Services.AddExceptionHandler<AiExceptionHandler>();
+
         return builder;
+    }
+
+    private static OpenAIClient CreateOpenAIClient(OpenAISettings openAI)
+    {
+        if (string.IsNullOrWhiteSpace(openAI.ApiKey))
+        {
+            throw new AiNotConfiguredException(
+                "No OpenAI API key. Set the OPENAI_API_KEY environment variable " +
+                "or run: dotnet user-secrets set \"Ai:OpenAI:ApiKey\" \"sk-...\" --project api/src/ProductsApi");
+        }
+
+        var options = new OpenAIClientOptions();
+        if (openAI.Endpoint is not null)
+        {
+            options.Endpoint = openAI.Endpoint;
+        }
+
+        return new OpenAIClient(new ApiKeyCredential(openAI.ApiKey), options);
     }
 }

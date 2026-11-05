@@ -35,10 +35,47 @@ export type Order = {
     lines: OrderLine[];
 };
 
+export type ProductCopy = {
+    headline: string;
+    description: string;
+    tags: string[];
+};
+
+// Non-2xx response from the API. The message is the ProblemDetails "detail" when the API sends one.
+export class ApiError extends Error {
+    readonly status: number;
+
+    constructor(status: number, message: string) {
+        super(message);
+        this.status = status;
+    }
+}
+
+export async function toApiError(path: string, res: Response): Promise<ApiError> {
+    const problem = (await res.json().catch(() => null)) as { title?: string; detail?: string } | null;
+    return new ApiError(
+        res.status,
+        problem?.detail ?? problem?.title ?? `API ${path} returned ${res.status}`,
+    );
+}
+
 async function get<T>(path: string): Promise<T> {
     const res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
     if (!res.ok) {
         throw new Error(`API ${path} returned ${res.status}`);
+    }
+    return (await res.json()) as T;
+}
+
+async function post<T>(path: string, body?: unknown): Promise<T> {
+    const res = await fetch(`${API_URL}${path}`, {
+        method: "POST",
+        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        cache: "no-store",
+    });
+    if (!res.ok) {
+        throw await toApiError(path, res);
     }
     return (await res.json()) as T;
 }
@@ -57,4 +94,8 @@ export function getProduct(id: string): Promise<Product> {
 
 export function getOrders(): Promise<Order[]> {
     return get<Order[]>("/api/orders");
+}
+
+export function generateProductCopy(id: number): Promise<ProductCopy> {
+    return post<ProductCopy>(`/api/ai/products/${id}/copy`);
 }
