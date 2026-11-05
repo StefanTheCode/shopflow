@@ -19,7 +19,7 @@ How to work:
 1. Read the code under test and list the behaviours worth testing: happy path, edges (empty, zero, limits),
    errors (404, 400). Use exact values from `api/src/ProductsApi/Data/SeedData.cs`.
 2. Put new tests in a NEW test file per feature (for example `LowStockEndpointsTests.cs`). Never weaken, skip or
-   delete an existing test.
+   delete an existing test - the `protect-paths` hook denies edits to existing test files anyway.
 3. Run only what you touched first (`dotnet test --project api/tests/ProductsApi.Tests` or
    `npm test --prefix web`), then the full suite.
 4. Report: the test names you added, what each proves, and the summary line of the test run.

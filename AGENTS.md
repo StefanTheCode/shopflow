@@ -41,6 +41,13 @@ cd web && npm run lint && npm test            # eslint + vitest
 
 - Review every change against `REVIEW.md` (the checklist and the severity levels).
 
+## Guardrails (hooks in `.claude/hooks/`)
+
+- Existing tests and secret files can't be edited by an agent - add a NEW test file instead, and fix the code, not
+  the test.
+- Edited `.cs` / web files are formatted automatically; the agent can't finish while `dotnet test` or `npm test`
+  is red.
+
 ## Skills
 
 Reusable workflows live in `.claude/skills/<name>/SKILL.md` (`/new-endpoint`, `ef-core-review`, `/write-spec`).

@@ -22,7 +22,8 @@ If the method, the route or what it returns is unclear, ask before writing code.
 5. **Controller** - thin: route attribute with constraints (`{id:int}`), `CancellationToken ct` as the last
    parameter, `NotFound()` for `null`, `Ok(...)` or `CreatedAtAction(...)` otherwise.
 6. **Program.cs** - register new services/repositories as scoped.
-7. **Integration test** in `api/tests/ProductsApi.Tests/<Area>EndpointsTests.cs` with `ProductsApiFactory`:
+7. **Integration test** in a NEW file `api/tests/ProductsApi.Tests/<Feature>EndpointsTests.cs` with
+   `ProductsApiFactory` (existing test files are protected by a hook - add a new class, don't edit old ones):
    the happy path with exact values from the seed data, plus 404 / 400 cases. Use
    `TestContext.Current.CancellationToken`.
 8. **Web client** - a typed function in `web/lib/api.ts` next to the others (reuse `get<T>()` and the existing
