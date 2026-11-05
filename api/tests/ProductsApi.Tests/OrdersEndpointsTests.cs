@@ -42,6 +42,17 @@ public class OrdersEndpointsTests(ProductsApiFactory factory) : IClassFixture<Pr
     }
 
     [Fact]
+    public async Task Create_OrderWithoutLines_Returns400()
+    {
+        // logs/sample-error.log: an empty order reached CalculateShipping and crashed with a 500.
+        var request = new CreateOrderRequest("ana@example.com", CustomerTier.Regular, CouponCode: null, Lines: []);
+
+        var response = await _client.PostAsJsonAsync("/api/orders", request, TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task GetAll_ReturnsSeededOrders()
     {
         var orders = await _client.GetFromJsonAsync<List<OrderDto>>("/api/orders", TestContext.Current.CancellationToken);

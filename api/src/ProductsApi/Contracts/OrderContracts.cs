@@ -18,6 +18,6 @@ public record CreateOrderRequest(
     [Required, EmailAddress] string CustomerEmail,
     CustomerTier Tier,
     string? CouponCode,
-    [Required] List<CreateOrderLine> Lines);
+    [Required, MinLength(1, ErrorMessage = "An order needs at least one line.")] List<CreateOrderLine> Lines);
 
 public record CreateOrderLine(int ProductId, [Range(1, 1_000)] int Quantity);
