@@ -27,6 +27,18 @@ public class ProductsEndpointsTests(ProductsApiFactory factory) : IClassFixture<
     }
 
     [Fact]
+    public async Task GetById_ProductWithoutCategory_ReturnsNullCategoryName()
+    {
+        // Product 7 (Gift Card) has no category - this used to throw a NullReferenceException.
+        var response = await _client.GetAsync("/api/products/7", TestContext.Current.CancellationToken);
+        var product = await response.Content.ReadFromJsonAsync<ProductDto>(TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        product!.Name.Should().Be("Gift Card - $50");
+        product.CategoryName.Should().BeNull();
+    }
+
+    [Fact]
     public async Task GetById_UnknownProduct_Returns404()
     {
         var response = await _client.GetAsync("/api/products/9999", TestContext.Current.CancellationToken);

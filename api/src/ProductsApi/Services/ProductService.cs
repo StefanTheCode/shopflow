@@ -93,5 +93,5 @@ public class ProductService(
         product.Description,
         product.Price,
         product.Stock,
-        product.Category!.Name);
+        product.Category?.Name);
 }
