@@ -18,6 +18,17 @@ public class ProductsEndpointsTests(ProductsApiFactory factory) : IClassFixture<
     }
 
     [Fact]
+    public async Task GetPage_WithCategoryId_ReturnsOnlyProductsInThatCategory()
+    {
+        var page = await _client.GetFromJsonAsync<PagedResult<ProductDto>>("/api/products?categoryId=2", TestContext.Current.CancellationToken);
+
+        page!.Items.Should().NotBeEmpty()
+            .And.OnlyContain(p => p.CategoryName == "Books");
+        page.Items.Select(p => p.Name).Should().Contain(["Clean Code in C#", "Designing Data-Intensive Apps"]);
+        page.TotalCount.Should().Be(page.Items.Count);
+    }
+
+    [Fact]
     public async Task GetById_ExistingProduct_ReturnsProductWithCategory()
     {
         var product = await _client.GetFromJsonAsync<ProductDto>("/api/products/1", TestContext.Current.CancellationToken);

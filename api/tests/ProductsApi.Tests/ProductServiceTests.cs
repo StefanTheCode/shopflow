@@ -49,10 +49,10 @@ public class ProductServiceTests
     public async Task GetPage_ClampsPageSizeTo100()
     {
         _products
-            .Setup(r => r.GetPageAsync(1, 100, It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetPageAsync(1, 100, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PagedResult<ProductDto>([], 1, 100, 0));
 
-        var page = await _sut.GetPageAsync(page: 0, pageSize: 5000, CancellationToken.None);
+        var page = await _sut.GetPageAsync(page: 0, pageSize: 5000, categoryId: null, CancellationToken.None);
 
         page.PageSize.Should().Be(100);
     }

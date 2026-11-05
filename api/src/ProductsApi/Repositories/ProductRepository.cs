@@ -7,7 +7,7 @@ namespace ProductsApi.Repositories;
 
 public interface IProductRepository
 {
-    Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, CancellationToken ct);
+    Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct);
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct);
@@ -18,12 +18,17 @@ public interface IProductRepository
 
 public class ProductRepository(AppDbContext db) : IProductRepository
 {
-    public async Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, CancellationToken ct)
+    public async Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct)
     {
-        var query = db.Products.AsNoTracking().OrderBy(p => p.Id);
+        var query = db.Products.AsNoTracking();
+        if (categoryId is not null)
+        {
+            query = query.Where(p => p.CategoryId == categoryId);
+        }
 
         var total = await query.CountAsync(ct);
         var items = await query
+            .OrderBy(p => p.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(p => new ProductDto(

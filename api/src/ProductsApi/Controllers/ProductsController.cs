@@ -12,9 +12,10 @@ public class ProductsController(IProductService products) : ControllerBase
     public async Task<ActionResult<PagedResult<ProductDto>>> GetPage(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
+        [FromQuery] int? categoryId = null,
         CancellationToken ct = default)
     {
-        return Ok(await products.GetPageAsync(page, pageSize, ct));
+        return Ok(await products.GetPageAsync(page, pageSize, categoryId, ct));
     }
 
     [HttpGet("{id:int}")]

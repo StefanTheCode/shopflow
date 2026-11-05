@@ -10,6 +10,12 @@ export type Product = {
     categoryName: string | null;
 };
 
+export type Category = {
+    id: number;
+    name: string;
+    productCount: number;
+};
+
 export type PagedResult<T> = {
     items: T[];
     page: number;
@@ -43,8 +49,16 @@ async function get<T>(path: string): Promise<T> {
     return (await res.json()) as T;
 }
 
-export function getProducts(): Promise<PagedResult<Product>> {
-    return get<PagedResult<Product>>("/api/products?page=1&pageSize=100");
+export type ProductFilter = {
+    categoryId?: number;
+};
+
+export function getProducts({ categoryId }: ProductFilter = {}): Promise<PagedResult<Product>> {
+    const query = new URLSearchParams({ page: "1", pageSize: "100" });
+    if (categoryId !== undefined) {
+        query.set("categoryId", String(categoryId));
+    }
+    return get<PagedResult<Product>>(`/api/products?${query}`);
 }
 
 export function getProductCount(): Promise<number> {
@@ -53,6 +67,10 @@ export function getProductCount(): Promise<number> {
 
 export function getProduct(id: string): Promise<Product> {
     return get<Product>(`/api/products/${id}`);
+}
+
+export function getCategories(): Promise<Category[]> {
+    return get<Category[]>("/api/categories");
 }
 
 export function getOrders(): Promise<Order[]> {

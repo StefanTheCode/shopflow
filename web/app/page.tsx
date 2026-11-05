@@ -1,18 +1,41 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getProductCount, getProducts } from "@/lib/api";
+import { getCategories, getProductCount, getProducts } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
-async function ProductGrid({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-    const { q } = await searchParams;
-    const { items } = await getProducts();
+type ShopSearchParams = Promise<{ q?: string; category?: string }>;
+
+function parseCategoryId(value: string | undefined): number | undefined {
+    const id = Number(value);
+    return Number.isInteger(id) && id > 0 ? id : undefined;
+}
+
+function shopHref(q: string | undefined, categoryId: number | undefined): string {
+    const params = new URLSearchParams();
+    if (categoryId !== undefined) {
+        params.set("category", String(categoryId));
+    }
+    if (q) {
+        params.set("q", q);
+    }
+    const query = params.toString();
+    return query ? `/?${query}` : "/";
+}
+
+async function ProductGrid({ searchParams }: { searchParams: ShopSearchParams }) {
+    const { q, category } = await searchParams;
+    const { items } = await getProducts({ categoryId: parseCategoryId(category) });
 
     // Keyword search: name must contain the query (case-insensitive).
     const query = (q ?? "").trim().toLowerCase();
     const products = query ? items.filter((p) => p.name.toLowerCase().includes(query)) : items;
 
     if (products.length === 0) {
-        return <p className="text-slate-500">No products match &quot;{q}&quot;.</p>;
+        return (
+            <p className="text-slate-500">
+                {query ? <>No products match &quot;{q}&quot;.</> : "No products in this category yet."}
+            </p>
+        );
     }
 
     return (
@@ -36,12 +59,65 @@ async function ProductGrid({ searchParams }: { searchParams: Promise<{ q?: strin
     );
 }
 
+async function CategoryChips({ searchParams }: { searchParams: ShopSearchParams }) {
+    const { q, category } = await searchParams;
+    const activeId = parseCategoryId(category);
+    const categories = await getCategories();
+
+    const chips = [{ id: undefined, name: "All" }, ...categories];
+
+    return (
+        <nav aria-label="Categories" className="flex flex-wrap gap-2">
+            {chips.map((chip) => {
+                const active = chip.id === activeId;
+                return (
+                    <Link
+                        key={chip.id ?? "all"}
+                        href={shopHref(q, chip.id)}
+                        aria-current={active ? "page" : undefined}
+                        className={
+                            active
+                                ? "rounded-full bg-violet-600 px-4 py-1.5 text-sm font-semibold text-white"
+                                : "rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 hover:border-violet-400 hover:text-slate-900"
+                        }
+                    >
+                        {chip.name}
+                    </Link>
+                );
+            })}
+        </nav>
+    );
+}
+
+function SearchFormFields({ q, category }: { q?: string; category?: string }) {
+    return (
+        <form className="flex gap-2" action="/">
+            {/* Keep the selected category when searching. */}
+            {category && <input type="hidden" name="category" value={category} />}
+            <input
+                name="q"
+                defaultValue={q}
+                placeholder="Search products..."
+                className="w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500"
+            />
+            <button className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700">
+                Search
+            </button>
+        </form>
+    );
+}
+
+async function SearchForm({ searchParams }: { searchParams: ShopSearchParams }) {
+    const { q, category } = await searchParams;
+    return <SearchFormFields q={q} category={category} />;
+}
+
 async function ProductCount() {
     const count = await getProductCount();
     return <span className="text-slate-500"> · {count} products</span>;
 }
 
-export default function Home({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default function Home({ searchParams }: { searchParams: ShopSearchParams }) {
     return (
         <div className="space-y-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -56,17 +132,13 @@ export default function Home({ searchParams }: { searchParams: Promise<{ q?: str
                         Everything a developer needs on the desk - and on the trail.
                     </p>
                 </div>
-                <form className="flex gap-2" action="/">
-                    <input
-                        name="q"
-                        placeholder="Search products..."
-                        className="w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500"
-                    />
-                    <button className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700">
-                        Search
-                    </button>
-                </form>
+                <Suspense fallback={<SearchFormFields />}>
+                    <SearchForm searchParams={searchParams} />
+                </Suspense>
             </div>
+            <Suspense fallback={<div className="h-9" />}>
+                <CategoryChips searchParams={searchParams} />
+            </Suspense>
             <Suspense fallback={<p className="text-slate-500">Loading products...</p>}>
                 <ProductGrid searchParams={searchParams} />
             </Suspense>

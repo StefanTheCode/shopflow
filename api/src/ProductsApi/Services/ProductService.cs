@@ -6,7 +6,7 @@ namespace ProductsApi.Services;
 
 public interface IProductService
 {
-    Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, CancellationToken ct);
+    Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct);
     Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct);
@@ -19,11 +19,11 @@ public class ProductService(
     ICategoryRepository categories,
     TimeProvider time) : IProductService
 {
-    public Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, CancellationToken ct)
+    public Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
-        return products.GetPageAsync(page, pageSize, ct);
+        return products.GetPageAsync(page, pageSize, categoryId, ct);
     }
 
     public async Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct)
