@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderLine> OrderLines => Set<OrderLine>();
+    public DbSet<Promotion> Promotions => Set<Promotion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -44,6 +45,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             line.Property(l => l.UnitPrice).HasPrecision(18, 2);
             line.Property(l => l.LineTotal).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<Promotion>(promotion =>
+        {
+            promotion.HasOne(p => p.Category)
+                .WithMany()
+                .HasForeignKey(p => p.CategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+            promotion.HasIndex(p => new { p.CategoryId, p.ValidFrom });
         });
     }
 }

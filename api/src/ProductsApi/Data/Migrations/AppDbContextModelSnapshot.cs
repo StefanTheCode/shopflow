@@ -159,6 +159,33 @@ namespace ProductsApi.Data.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("ProductsApi.Domain.Promotion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Percent")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("ValidFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("ValidTo")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId", "ValidFrom");
+
+                    b.ToTable("Promotions");
+                });
+
             modelBuilder.Entity("ProductsApi.Domain.OrderLine", b =>
                 {
                     b.HasOne("ProductsApi.Domain.Order", null)
@@ -182,6 +209,17 @@ namespace ProductsApi.Data.Migrations
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("ProductsApi.Domain.Promotion", b =>
+                {
+                    b.HasOne("ProductsApi.Domain.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Category");
                 });
