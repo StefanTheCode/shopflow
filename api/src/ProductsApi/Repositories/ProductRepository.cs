@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using ProductsApi.Contracts;
 using ProductsApi.Data;
@@ -9,6 +10,7 @@ public interface IProductRepository
 {
     Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct);
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
+    Task<IReadOnlyList<ProductDto>> GetCreatedBetweenAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct);
     Task AddAsync(Product product, CancellationToken ct);
@@ -18,6 +20,14 @@ public interface IProductRepository
 
 public class ProductRepository(AppDbContext db) : IProductRepository
 {
+    private static readonly Expression<Func<Product, ProductDto>> ToDto = p => new ProductDto(
+        p.Id,
+        p.Name,
+        p.Description,
+        p.Price,
+        p.Stock,
+        p.Category != null ? p.Category.Name : null);
+
     public async Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct)
     {
         var query = db.Products.AsNoTracking();
@@ -31,13 +41,7 @@ public class ProductRepository(AppDbContext db) : IProductRepository
             .OrderBy(p => p.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(p => new ProductDto(
-                p.Id,
-                p.Name,
-                p.Description,
-                p.Price,
-                p.Stock,
-                p.Category != null ? p.Category.Name : null))
+            .Select(ToDto)
             .ToListAsync(ct);
 
         return new PagedResult<ProductDto>(items, page, pageSize, total);
@@ -47,6 +51,15 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         db.Products
             .Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public async Task<IReadOnlyList<ProductDto>> GetCreatedBetweenAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct) =>
+        await db.Products
+            .AsNoTracking()
+            .Where(p => p.CreatedAtUtc >= fromUtc && p.CreatedAtUtc <= toUtc)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .ThenBy(p => p.Id)
+            .Select(ToDto)
+            .ToListAsync(ct);
 
     public Task<int> CountAsync(CancellationToken ct) =>
         db.Products.CountAsync(ct);

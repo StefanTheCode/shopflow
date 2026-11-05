@@ -25,6 +25,12 @@ public class ProductsController(IProductService products) : ControllerBase
         return product is null ? NotFound() : Ok(product);
     }
 
+    [HttpGet("new")]
+    public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetNew([FromQuery] int days = 30, CancellationToken ct = default)
+    {
+        return Ok(await products.GetNewAsync(days, ct));
+    }
+
     [HttpGet("count")]
     public async Task<ActionResult<int>> Count(CancellationToken ct)
     {

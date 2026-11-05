@@ -61,6 +61,12 @@ export function getProducts({ categoryId }: ProductFilter = {}): Promise<PagedRe
     return get<PagedResult<Product>>(`/api/products?${query}`);
 }
 
+// Ids of products added in the last `days` days (drives the "New" badge).
+export async function getNewProductIds(days = 30): Promise<Set<number>> {
+    const products = await get<Product[]>(`/api/products/new?days=${days}`);
+    return new Set(products.map((p) => p.id));
+}
+
 export function getProductCount(): Promise<number> {
     return get<number>("/api/products/count");
 }

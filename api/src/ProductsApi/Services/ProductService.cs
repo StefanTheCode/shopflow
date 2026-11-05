@@ -8,6 +8,7 @@ public interface IProductService
 {
     Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct);
     Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct);
+    Task<IReadOnlyList<ProductDto>> GetNewAsync(int days, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct);
     Task<ProductDto?> UpdateAsync(int id, UpdateProductRequest request, CancellationToken ct);
@@ -30,6 +31,15 @@ public class ProductService(
     {
         var product = await products.GetByIdAsync(id, ct);
         return product is null ? null : ToDto(product);
+    }
+
+    public Task<IReadOnlyList<ProductDto>> GetNewAsync(int days, CancellationToken ct)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(days, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(days, 365);
+
+        var now = time.GetUtcNow().UtcDateTime;
+        return products.GetCreatedBetweenAsync(now.AddDays(-days), now, ct);
     }
 
     public Task<int> CountAsync(CancellationToken ct) => products.CountAsync(ct);

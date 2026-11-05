@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getCategories, getProductCount, getProducts } from "@/lib/api";
+import { getCategories, getNewProductIds, getProductCount, getProducts } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
 type ShopSearchParams = Promise<{ q?: string; category?: string }>;
@@ -24,7 +24,10 @@ function shopHref(q: string | undefined, categoryId: number | undefined): string
 
 async function ProductGrid({ searchParams }: { searchParams: ShopSearchParams }) {
     const { q, category } = await searchParams;
-    const { items } = await getProducts({ categoryId: parseCategoryId(category) });
+    const [{ items }, newIds] = await Promise.all([
+        getProducts({ categoryId: parseCategoryId(category) }),
+        getNewProductIds(),
+    ]);
 
     // Keyword search: name must contain the query (case-insensitive).
     const query = (q ?? "").trim().toLowerCase();
@@ -46,8 +49,15 @@ async function ProductGrid({ searchParams }: { searchParams: ShopSearchParams })
                         href={`/products/${product.id}`}
                         className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-violet-300 hover:shadow"
                     >
-                        <span className="text-xs font-semibold uppercase tracking-wide text-violet-600">
-                            {product.categoryName ?? "Other"}
+                        <span className="flex items-center justify-between">
+                            <span className="text-xs font-semibold uppercase tracking-wide text-violet-600">
+                                {product.categoryName ?? "Other"}
+                            </span>
+                            {newIds.has(product.id) && (
+                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                                    New
+                                </span>
+                            )}
                         </span>
                         <span className="mt-1 text-lg font-semibold">{product.name}</span>
                         <span className="mt-2 flex-1 text-sm text-slate-600">{product.description}</span>

@@ -56,4 +56,14 @@ public class ProductServiceTests
 
         page.PageSize.Should().Be(100);
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(366)]
+    public async Task GetNew_DaysOutOfRange_ThrowsArgumentOutOfRange(int days)
+    {
+        var act = () => _sut.GetNewAsync(days, CancellationToken.None);
+
+        await act.Should().ThrowAsync<ArgumentOutOfRangeException>();
+    }
 }
