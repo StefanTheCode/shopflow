@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProductsApi;
+using ProductsApi.Ai;
 using ProductsApi.Data;
 using ProductsApi.Repositories;
 using ProductsApi.Services;
@@ -21,6 +22,8 @@ builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+
+builder.AddShopFlowAi();
 
 var app = builder.Build();
 
