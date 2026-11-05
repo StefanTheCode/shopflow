@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getProducts } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
 
 // TODO: make this look like the rest of the app
 async function ProductsTable() {
@@ -21,7 +22,7 @@ async function ProductsTable() {
                         <td>{p.id}</td>
                         <td>{p.name}</td>
                         <td>{p.categoryName}</td>
-                        <td>{p.price}</td>
+                        <td>{formatPrice(p.price)}</td>
                         <td>{p.stock}</td>
                     </tr>
                 ))}

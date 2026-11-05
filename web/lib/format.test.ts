@@ -2,8 +2,17 @@ import { describe, expect, it } from "vitest";
 import { discountLabel, formatDate, formatPrice } from "./format";
 
 describe("formatPrice", () => {
-    it("prefixes the dollar sign", () => {
-        expect(formatPrice(50)).toBe("$50");
+    it("always shows two decimals", () => {
+        expect(formatPrice(39.9)).toBe("$39.90");
+        expect(formatPrice(50)).toBe("$50.00");
+    });
+
+    it("groups thousands", () => {
+        expect(formatPrice(1000)).toBe("$1,000.00");
+    });
+
+    it("formats zero", () => {
+        expect(formatPrice(0)).toBe("$0.00");
     });
 });
 
