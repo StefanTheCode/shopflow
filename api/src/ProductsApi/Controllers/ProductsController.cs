@@ -50,6 +50,18 @@ public class ProductsController(IProductService products) : ControllerBase
     }
 
     /// <summary>
+    /// Lists products with stock at or below <paramref name="threshold"/>, lowest stock first.
+    /// </summary>
+    /// <param name="threshold">Stock level to alert on (0-1000, default 5).</param>
+    /// <response code="200">The low-stock products (empty when none).</response>
+    /// <response code="400">threshold is outside 0-1000.</response>
+    [HttpGet("low-stock")]
+    public async Task<ActionResult<IReadOnlyList<LowStockProductDto>>> GetLowStock([FromQuery] int threshold = 5, CancellationToken ct = default)
+    {
+        return Ok(await products.GetLowStockAsync(threshold, ct));
+    }
+
+    /// <summary>
     /// Counts all products.
     /// </summary>
     [HttpGet("count")]

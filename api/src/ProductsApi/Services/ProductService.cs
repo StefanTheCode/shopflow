@@ -10,6 +10,7 @@ public interface IProductService
     Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct);
     Task<IReadOnlyList<ProductDto>> GetNewAsync(int days, CancellationToken ct);
     Task<IReadOnlyList<ProductDto>?> GetByCategoryAsync(int categoryId, CancellationToken ct);
+    Task<IReadOnlyList<LowStockProductDto>> GetLowStockAsync(int threshold, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct);
     Task<ProductDto?> UpdateAsync(int id, UpdateProductRequest request, CancellationToken ct);
@@ -73,6 +74,14 @@ public class ProductService(
         return items
             .Select(p => p with { DiscountedPrice = DiscountedPrice(p.Price, p.CategoryId, active) })
             .ToList();
+    }
+
+    public Task<IReadOnlyList<LowStockProductDto>> GetLowStockAsync(int threshold, CancellationToken ct)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(threshold);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(threshold, 1000);
+
+        return products.GetLowStockAsync(threshold, ct);
     }
 
     public Task<int> CountAsync(CancellationToken ct) => products.CountAsync(ct);

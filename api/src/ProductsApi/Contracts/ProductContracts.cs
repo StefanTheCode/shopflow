@@ -12,6 +12,8 @@ public record ProductDto(
     int? CategoryId = null,
     decimal? DiscountedPrice = null); // price after today's category promotion, null when there is none
 
+public record LowStockProductDto(int Id, string Name, string? CategoryName, int Stock);
+
 public record CreateProductRequest(
     [Required, StringLength(120)] string Name,
     [StringLength(2000)] string Description,

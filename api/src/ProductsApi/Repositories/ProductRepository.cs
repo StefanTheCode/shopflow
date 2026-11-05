@@ -12,6 +12,7 @@ public interface IProductRepository
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
     Task<IReadOnlyList<ProductDto>> GetCreatedBetweenAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct);
     Task<IReadOnlyList<ProductDto>> GetByCategoryAsync(int categoryId, CancellationToken ct);
+    Task<IReadOnlyList<LowStockProductDto>> GetLowStockAsync(int threshold, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct);
     Task AddAsync(Product product, CancellationToken ct);
@@ -70,6 +71,15 @@ public class ProductRepository(AppDbContext db) : IProductRepository
             .Where(p => p.CategoryId == categoryId)
             .OrderBy(p => p.Name)
             .Select(ToDto)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<LowStockProductDto>> GetLowStockAsync(int threshold, CancellationToken ct) =>
+        await db.Products
+            .AsNoTracking()
+            .Where(p => p.Stock <= threshold)
+            .OrderBy(p => p.Stock)
+            .ThenBy(p => p.Name)
+            .Select(p => new LowStockProductDto(p.Id, p.Name, p.Category != null ? p.Category.Name : null, p.Stock))
             .ToListAsync(ct);
 
     public Task<int> CountAsync(CancellationToken ct) =>
