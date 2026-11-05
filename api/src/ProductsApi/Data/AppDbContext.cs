@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderLine> OrderLines => Set<OrderLine>();
+    public DbSet<PolicyChunk> PolicyChunks => Set<PolicyChunk>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -52,6 +53,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             line.Property(l => l.UnitPrice).HasPrecision(18, 2);
             line.Property(l => l.LineTotal).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<PolicyChunk>(chunk =>
+        {
+            chunk.Property(c => c.Document).HasMaxLength(200);
+            chunk.Property(c => c.Section).HasMaxLength(300);
+            chunk.Property(c => c.Embedding).HasColumnType("vector(1536)");
+            chunk.HasIndex(c => c.Embedding)
+                .HasMethod("hnsw")
+                .HasOperators("vector_cosine_ops");
         });
     }
 }

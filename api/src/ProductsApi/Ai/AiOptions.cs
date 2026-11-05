@@ -18,6 +18,8 @@ public sealed class AiOptions
     public OpenAISettings OpenAI { get; set; } = new();
 
     public OllamaSettings Ollama { get; set; } = new();
+
+    public SupportSettings Support { get; set; } = new();
 }
 
 public sealed class OpenAISettings
@@ -39,4 +41,13 @@ public sealed class OllamaSettings
     public string ChatModel { get; set; } = "llama3.2";
 
     public string EmbeddingModel { get; set; } = "nomic-embed-text";
+}
+
+public sealed class SupportSettings
+{
+    // Relative to the API's content root (api/src/ProductsApi).
+    public string PoliciesPath { get; set; } = "../../../docs/policies";
+
+    // How many chunks RAG puts into the prompt.
+    public int TopK { get; set; } = 4;
 }

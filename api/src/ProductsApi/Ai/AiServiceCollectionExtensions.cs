@@ -2,6 +2,7 @@ using System.ClientModel;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OllamaSharp;
+using ProductsApi.Ai.Support;
 using OpenAI;
 
 namespace ProductsApi.Ai;
@@ -47,6 +48,8 @@ public static class AiServiceCollectionExtensions
         builder.Services.AddScoped<ProductCopywriter>();
         builder.Services.AddScoped<ProductEmbeddings>();
         builder.Services.AddScoped<ProductSearch>();
+        builder.Services.AddScoped<PolicyStore>();
+        builder.Services.AddScoped<SupportAssistant>();
         builder.Services.AddExceptionHandler<AiExceptionHandler>();
 
         return builder;

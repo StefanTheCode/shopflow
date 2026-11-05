@@ -23,6 +23,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                             <Link href="/orders" className="hover:text-slate-900">
                                 Orders
                             </Link>
+                            <Link href="/support" className="hover:text-slate-900">
+                                Support
+                            </Link>
                             <Link href="/admin" className="hover:text-slate-900">
                                 Admin
                             </Link>

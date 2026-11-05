@@ -46,6 +46,18 @@ export type ProductCopy = {
     tags: string[];
 };
 
+export type SupportSource = {
+    number: number;
+    document: string;
+    section: string;
+    excerpt: string;
+};
+
+export type SupportAnswer = {
+    answer: string;
+    sources: SupportSource[];
+};
+
 // Non-2xx response from the API. The message is the ProblemDetails "detail" when the API sends one.
 export class ApiError extends Error {
     readonly status: number;
@@ -109,4 +121,8 @@ export function getOrders(): Promise<Order[]> {
 
 export function generateProductCopy(id: number): Promise<ProductCopy> {
     return post<ProductCopy>(`/api/ai/products/${id}/copy`);
+}
+
+export function askSupport(question: string): Promise<SupportAnswer> {
+    return post<SupportAnswer>("/api/support/ask", { question });
 }

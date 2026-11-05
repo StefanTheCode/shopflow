@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace ProductsApi.Contracts;
 
@@ -12,3 +13,11 @@ public record ProductCopy(
 public record ProductSearchResult(ProductDto Product, double Similarity);
 
 public record EmbeddingBackfillResult(int Updated);
+
+public record PolicyIngestResult(int Documents, int Chunks);
+
+public record AskRequest([Required, StringLength(500, MinimumLength = 3)] string Question);
+
+public record SupportAnswer(string Answer, IReadOnlyList<SupportSource> Sources);
+
+public record SupportSource(int Number, string Document, string Section, string Excerpt);
