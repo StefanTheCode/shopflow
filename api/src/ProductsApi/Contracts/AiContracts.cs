@@ -21,3 +21,11 @@ public record AskRequest([Required, StringLength(500, MinimumLength = 3)] string
 public record SupportAnswer(string Answer, IReadOnlyList<SupportSource> Sources);
 
 public record SupportSource(int Number, string Document, string Section, string Excerpt);
+
+public record AgentChatRequest(Guid? ConversationId, [Required, StringLength(1000)] string Message);
+
+public record AgentApprovalDecision(Guid ConversationId, [Required] string RequestId, bool Approved);
+
+public record AgentChatResponse(Guid ConversationId, string Reply, IReadOnlyList<PendingApproval> Approvals);
+
+public record PendingApproval(string RequestId, string Tool, IDictionary<string, object?>? Arguments);

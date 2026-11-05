@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderLine> OrderLines => Set<OrderLine>();
     public DbSet<PolicyChunk> PolicyChunks => Set<PolicyChunk>();
+    public DbSet<ReturnRequest> ReturnRequests => Set<ReturnRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +64,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             chunk.HasIndex(c => c.Embedding)
                 .HasMethod("hnsw")
                 .HasOperators("vector_cosine_ops");
+        });
+
+        modelBuilder.Entity<ReturnRequest>(request =>
+        {
+            request.Property(r => r.Reason).HasMaxLength(500);
+            request.HasOne<Order>().WithMany().HasForeignKey(r => r.OrderId);
+            request.HasOne<Product>().WithMany().HasForeignKey(r => r.ProductId);
+            request.HasIndex(r => new { r.OrderId, r.ProductId }).IsUnique();
         });
     }
 }

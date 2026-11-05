@@ -58,6 +58,18 @@ export type SupportAnswer = {
     sources: SupportSource[];
 };
 
+export type PendingApproval = {
+    requestId: string;
+    tool: string;
+    arguments: Record<string, unknown> | null;
+};
+
+export type AgentTurn = {
+    conversationId: string;
+    reply: string;
+    approvals: PendingApproval[];
+};
+
 // Non-2xx response from the API. The message is the ProblemDetails "detail" when the API sends one.
 export class ApiError extends Error {
     readonly status: number;
@@ -125,4 +137,16 @@ export function generateProductCopy(id: number): Promise<ProductCopy> {
 
 export function askSupport(question: string): Promise<SupportAnswer> {
     return post<SupportAnswer>("/api/support/ask", { question });
+}
+
+export function sendAgentMessage(conversationId: string | null, message: string): Promise<AgentTurn> {
+    return post<AgentTurn>("/api/support/agent", { conversationId, message });
+}
+
+export function decideAgentApproval(
+    conversationId: string,
+    requestId: string,
+    approved: boolean,
+): Promise<AgentTurn> {
+    return post<AgentTurn>("/api/support/agent/approvals", { conversationId, requestId, approved });
 }

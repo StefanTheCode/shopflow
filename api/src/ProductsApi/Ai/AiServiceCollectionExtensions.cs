@@ -2,6 +2,7 @@ using System.ClientModel;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OllamaSharp;
+using ProductsApi.Ai.Agents;
 using ProductsApi.Ai.Support;
 using OpenAI;
 
@@ -50,6 +51,11 @@ public static class AiServiceCollectionExtensions
         builder.Services.AddScoped<ProductSearch>();
         builder.Services.AddScoped<PolicyStore>();
         builder.Services.AddScoped<SupportAssistant>();
+
+        builder.Services.AddDistributedMemoryCache(); // dev: in memory. Production: AddStackExchangeRedisCache
+        builder.Services.AddSingleton<SupportConversationStore>();
+        builder.Services.AddScoped<SupportTools>();
+        builder.Services.AddScoped<SupportAgent>();
         builder.Services.AddExceptionHandler<AiExceptionHandler>();
 
         return builder;
