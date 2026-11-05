@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using ProductsApi;
 using ProductsApi.Data;
@@ -11,6 +12,13 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
+builder.Services.AddResponseCompression(options =>
+{
+    // Brotli + gzip for JSON and the CSV export. Safe over HTTPS here: the API sets no cookies and
+    // returns no secrets, so there is nothing for a BREACH-style attack to extract.
+    options.EnableForHttps = true;
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["text/csv"]);
+});
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Products")));
@@ -26,6 +34,7 @@ builder.Services.AddScoped<IPromotionService, PromotionService>();
 
 var app = builder.Build();
 
+app.UseResponseCompression();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
