@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatPrice } from "./format";
+import { discountLabel, formatDate, formatPrice } from "./format";
 
 describe("formatPrice", () => {
     it("prefixes the dollar sign", () => {
         expect(formatPrice(50)).toBe("$50");
+    });
+});
+
+describe("discountLabel", () => {
+    it("shows the percent off as a negative badge", () => {
+        expect(discountLabel(100, 80)).toBe("-20%");
+    });
+
+    it("rounds to a whole percent when the price was rounded to cents", () => {
+        expect(discountLabel(39.9, 31.92)).toBe("-20%");
+        expect(discountLabel(12.45, 11.21)).toBe("-10%");
     });
 });
 

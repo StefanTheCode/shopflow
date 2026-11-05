@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { PriceTag } from "@/components/PriceTag";
 import { getCategories, getNewProductIds, getProductCount, getProducts } from "@/lib/api";
-import { formatPrice } from "@/lib/format";
 
 type ShopSearchParams = Promise<{ q?: string; category?: string }>;
 
@@ -61,7 +61,11 @@ async function ProductGrid({ searchParams }: { searchParams: ShopSearchParams })
                         </span>
                         <span className="mt-1 text-lg font-semibold">{product.name}</span>
                         <span className="mt-2 flex-1 text-sm text-slate-600">{product.description}</span>
-                        <span className="mt-4 text-xl font-bold">{formatPrice(product.price)}</span>
+                        <PriceTag
+                            price={product.price}
+                            discountedPrice={product.discountedPrice}
+                            className="mt-4 text-xl"
+                        />
                     </Link>
                 </li>
             ))}

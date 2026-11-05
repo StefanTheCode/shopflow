@@ -8,6 +8,9 @@ export type Product = {
     price: number;
     stock: number;
     categoryName: string | null;
+    categoryId: number | null;
+    // Price after today's category promotion, null when there is none.
+    discountedPrice: number | null;
 };
 
 export type Category = {
