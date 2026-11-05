@@ -19,6 +19,13 @@ export type Category = {
     productCount: number;
 };
 
+export type LowStockProduct = {
+    id: number;
+    name: string;
+    categoryName: string | null;
+    stock: number;
+};
+
 export type PagedResult<T> = {
     items: T[];
     page: number;
@@ -73,6 +80,11 @@ export function getProducts({ categoryId }: ProductFilter = {}): Promise<PagedRe
 export async function getNewProductIds(days = 30): Promise<Set<number>> {
     const products = await get<Product[]>(`/api/products/new?days=${days}`);
     return new Set(products.map((p) => p.id));
+}
+
+// Products with stock at or below the threshold, lowest stock first.
+export function getLowStockProducts(threshold: number): Promise<LowStockProduct[]> {
+    return get<LowStockProduct[]>(`/api/products/low-stock?threshold=${threshold}`);
 }
 
 export function getProductCount(): Promise<number> {

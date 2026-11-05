@@ -1,7 +1,11 @@
 import { Suspense } from "react";
-import { getProducts } from "@/lib/api";
+import Link from "next/link";
+import { getLowStockProducts, getProducts } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
+import { parseThreshold } from "@/lib/low-stock";
 import { stockStatus } from "@/lib/stock";
+
+type AdminSearchParams = Promise<{ threshold?: string }>;
 
 function StockBadge({ stock }: { stock: number }) {
     const status = stockStatus(stock);
@@ -23,6 +27,49 @@ function StockBadge({ stock }: { stock: number }) {
             {stock}
             <span className="sr-only">{status === "critical" ? " - critical stock" : " - low stock"}</span>
         </span>
+    );
+}
+
+async function LowStockPanel({ searchParams }: { searchParams: AdminSearchParams }) {
+    const threshold = parseThreshold((await searchParams).threshold);
+    const products = await getLowStockProducts(threshold);
+
+    return (
+        <section
+            aria-labelledby="low-stock-heading"
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
+            <div className="flex items-baseline justify-between gap-4">
+                <h2 id="low-stock-heading" className="text-lg font-semibold">
+                    Low stock
+                </h2>
+                <span className="text-sm text-slate-500">
+                    {products.length} {products.length === 1 ? "product" : "products"} at or below {threshold}
+                </span>
+            </div>
+            {products.length === 0 ? (
+                <p className="mt-3 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                    Nothing at or below {threshold} in stock.
+                </p>
+            ) : (
+                <ul className="mt-3 divide-y divide-slate-100">
+                    {products.map((p) => (
+                        <li key={p.id} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                            <span>
+                                <Link
+                                    href={`/products/${p.id}`}
+                                    className="font-medium hover:text-violet-700"
+                                >
+                                    {p.name}
+                                </Link>
+                                <span className="ml-2 text-slate-500">{p.categoryName ?? "No category"}</span>
+                            </span>
+                            <StockBadge stock={p.stock} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
     );
 }
 
@@ -79,7 +126,7 @@ async function ProductsTable() {
     );
 }
 
-export default function AdminPage() {
+export default function AdminPage({ searchParams }: { searchParams: AdminSearchParams }) {
     return (
         <div className="space-y-6">
             <div>
@@ -89,6 +136,11 @@ export default function AdminPage() {
                     Every product in the catalogue. Stock badges turn amber at 10 and red at 5 items.
                 </p>
             </div>
+            <Suspense
+                fallback={<div className="h-40 animate-pulse rounded-xl border border-slate-200 bg-white" />}
+            >
+                <LowStockPanel searchParams={searchParams} />
+            </Suspense>
             <Suspense
                 fallback={<div className="h-96 animate-pulse rounded-xl border border-slate-200 bg-white" />}
             >
