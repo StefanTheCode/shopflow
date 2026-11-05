@@ -9,6 +9,7 @@ public interface IProductService
     Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct);
     Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct);
     Task<IReadOnlyList<ProductDto>> GetNewAsync(int days, CancellationToken ct);
+    Task<IReadOnlyList<ProductDto>?> GetByCategoryAsync(int categoryId, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct);
     Task<ProductDto?> UpdateAsync(int id, UpdateProductRequest request, CancellationToken ct);
@@ -56,6 +57,22 @@ public class ProductService(
 
         var now = time.GetUtcNow().UtcDateTime;
         return products.GetCreatedBetweenAsync(now.AddDays(-days), now, ct);
+    }
+
+    // null when the category does not exist (an existing category without products gives an empty list).
+    public async Task<IReadOnlyList<ProductDto>?> GetByCategoryAsync(int categoryId, CancellationToken ct)
+    {
+        if (!await categories.ExistsAsync(categoryId, ct))
+        {
+            return null;
+        }
+
+        var items = await products.GetByCategoryAsync(categoryId, ct);
+        var active = await GetActivePromotionsAsync(ct);
+
+        return items
+            .Select(p => p with { DiscountedPrice = DiscountedPrice(p.Price, p.CategoryId, active) })
+            .ToList();
     }
 
     public Task<int> CountAsync(CancellationToken ct) => products.CountAsync(ct);

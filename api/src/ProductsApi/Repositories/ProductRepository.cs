@@ -11,6 +11,7 @@ public interface IProductRepository
     Task<PagedResult<ProductDto>> GetPageAsync(int page, int pageSize, int? categoryId, CancellationToken ct);
     Task<Product?> GetByIdAsync(int id, CancellationToken ct);
     Task<IReadOnlyList<ProductDto>> GetCreatedBetweenAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct);
+    Task<IReadOnlyList<ProductDto>> GetByCategoryAsync(int categoryId, CancellationToken ct);
     Task<int> CountAsync(CancellationToken ct);
     Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct);
     Task AddAsync(Product product, CancellationToken ct);
@@ -60,6 +61,14 @@ public class ProductRepository(AppDbContext db) : IProductRepository
             .Where(p => p.CreatedAtUtc >= fromUtc && p.CreatedAtUtc <= toUtc)
             .OrderByDescending(p => p.CreatedAtUtc)
             .ThenBy(p => p.Id)
+            .Select(ToDto)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ProductDto>> GetByCategoryAsync(int categoryId, CancellationToken ct) =>
+        await db.Products
+            .AsNoTracking()
+            .Where(p => p.CategoryId == categoryId)
+            .OrderBy(p => p.Name)
             .Select(ToDto)
             .ToListAsync(ct);
 

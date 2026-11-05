@@ -82,6 +82,10 @@ export function getCategories(): Promise<Category[]> {
     return get<Category[]>("/api/categories");
 }
 
+export function getCategoryProducts(categoryId: number): Promise<Product[]> {
+    return get<Product[]>(`/api/categories/${categoryId}/products`);
+}
+
 export function getOrders(): Promise<Order[]> {
     return get<Order[]>("/api/orders");
 }

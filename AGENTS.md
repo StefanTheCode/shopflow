@@ -40,3 +40,8 @@ cd web && npm run lint && npm test            # eslint + vitest
 ## Code Review Rules
 
 - Review every change against `REVIEW.md` (the checklist and the severity levels).
+
+## Skills
+
+Reusable workflows live in `.claude/skills/<name>/SKILL.md` (`/new-endpoint`, `ef-core-review`, `/write-spec`).
+Codex reads `.agents/skills/` - after changing a skill run `./scripts/sync-skills.ps1` (or `.sh`).
