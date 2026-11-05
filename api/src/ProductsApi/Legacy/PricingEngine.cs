@@ -1,4 +1,5 @@
 using ProductsApi.Domain;
+using ProductsApi.Legacy.Pricing;
 
 namespace ProductsApi.Legacy;
 
@@ -35,53 +36,19 @@ public static class PricingEngine
             return product.Price;
         }
 
-        // ---- coupons (part 1) ----
+        // ---- coupons ----
+        ICouponRule? coupon = null;
         if (couponCode != null)
         {
             var code = couponCode.ToUpper();
+            coupon = CouponRules.Find(code);
 
-            if (code == "WELCOME10")
+            if (coupon != null)
             {
-                // welcome coupon only for regular customers, applied before tier stuff
-                if (tier == CustomerTier.Regular)
-                {
-                    price = price - (price * 0.10m);
-                    couponApplied = true;
-                }
-            }
-            else if (code.Trim() == "VIP20")
-            {
-                if (tier == CustomerTier.Gold)
-                {
-                    discountPercent = discountPercent + 20;
-                    couponApplied = true;
-                }
-                else
-                {
-                    // silently ignored, see ticket #311
-                }
-            }
-            else if (code == "BLACKFRIDAY")
-            {
-                if (today.Month == 11 && today.Day >= 27 && today.Day <= 30)
-                {
-                    discountPercent = discountPercent + 25;
-                    couponApplied = true;
-                }
-            }
-            else if (code.StartsWith("STAFF-"))
-            {
-                // staff codes look like STAFF-1234
-                var digits = code.Substring(6);
-                int number;
-                if (int.TryParse(digits, out number))
-                {
-                    if (number > 1000 && number < 9999)
-                    {
-                        discountPercent = discountPercent + 30;
-                        couponApplied = true;
-                    }
-                }
+                var result = coupon.Apply(code, price, tier, today);
+                price = result.Price;
+                discountPercent = discountPercent + result.DiscountPercent;
+                couponApplied = result.Applied;
             }
         }
 
@@ -127,8 +94,8 @@ public static class PricingEngine
             }
         }
 
-        // black friday does not stack with quantity breaks (marketing decision 2023)
-        if (couponApplied && couponCode != null && couponCode.ToUpper() == "BLACKFRIDAY")
+        // some coupons (Black Friday) do not stack with quantity breaks
+        if (couponApplied && coupon is { StacksWithQuantityBreaks: false })
         {
             if (quantity > 10)
             {
